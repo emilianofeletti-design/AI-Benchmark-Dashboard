@@ -1336,8 +1336,164 @@ export function clearLocalApiCache(): void {
   }
 }
 
+const INCREMENTAL_LEDGER_KEY = 'aibench_incremental_ledger_v1';
+
+export interface IncrementalLedgerPayload {
+  schemaVersion: string;
+  lastUpdatedIso: string;
+  revisionCount: number;
+  totalModels: number;
+  benchmarkedModels: number;
+  models: AIModelBenchmark[];
+}
+
 function normalizeModelKey(str: string): string {
   return str.toLowerCase().replace(/[^a-z0-9]/g, '');
+}
+
+/**
+ * Merges newly fetched models with any previously archived models in the incremental ledger.
+ * Never deletes older models and never overwrites a verified non-null benchmark score with null.
+ */
+export function mergeModelListsIncrementally(
+  primaryList: AIModelBenchmark[],
+  archivedList: AIModelBenchmark[]
+): AIModelBenchmark[] {
+  const result = primaryList.map((m) => ({ ...m }));
+  const byId = new Map<string, AIModelBenchmark>();
+  const byNorm = new Map<string, AIModelBenchmark>();
+
+  for (const m of result) {
+    byId.set(m.id.toLowerCase(), m);
+    byNorm.set(normalizeModelKey(m.name), m);
+  }
+
+  const numericMetricKeys = [
+    'mmluPro',
+    'gpqaDiamond',
+    'sweBench',
+    'liveCodeBench',
+    'math500',
+    'humanEval',
+    'arenaElo',
+    'throughput',
+    'ttftMs',
+  ] as const;
+
+  for (const oldModel of archivedList) {
+    if (!oldModel || !oldModel.name) continue;
+    const match =
+      byId.get(oldModel.id.toLowerCase()) ||
+      byNorm.get(normalizeModelKey(oldModel.name));
+
+    if (match) {
+      // Preserve any verified benchmark score from the archive if the newer entry lacks it
+      for (const k of numericMetricKeys) {
+        if (
+          (match[k] === null || match[k] === undefined) &&
+          typeof oldModel[k] === 'number'
+        ) {
+          (match as any)[k] = oldModel[k];
+        }
+      }
+      if (oldModel.hasVerifiedBenchmarks && !match.hasVerifiedBenchmarks) {
+        match.hasVerifiedBenchmarks = true;
+      }
+    } else {
+      result.push({ ...oldModel });
+      byId.set(oldModel.id.toLowerCase(), oldModel);
+      byNorm.set(normalizeModelKey(oldModel.name), oldModel);
+    }
+  }
+
+  return result;
+}
+
+export function syncIncrementalLocalStorageLedger(
+  latestModels: AIModelBenchmark[]
+): AIModelBenchmark[] {
+  try {
+    const raw = localStorage.getItem(INCREMENTAL_LEDGER_KEY);
+    let prevModels: AIModelBenchmark[] = [];
+    let prevRev = 0;
+    if (raw) {
+      const parsed: IncrementalLedgerPayload = JSON.parse(raw);
+      if (Array.isArray(parsed.models)) {
+        prevModels = parsed.models;
+        prevRev = parsed.revisionCount || 0;
+      }
+    }
+
+    const merged = mergeModelListsIncrementally(latestModels, prevModels);
+    const benchmarkedCount = merged.filter(
+      (m) => m.hasVerifiedBenchmarks !== false || m.isCustomLocal
+    ).length;
+
+    const payload: IncrementalLedgerPayload = {
+      schemaVersion: '1.0.0',
+      lastUpdatedIso: new Date().toISOString(),
+      revisionCount: prevRev + 1,
+      totalModels: merged.length,
+      benchmarkedModels: benchmarkedCount,
+      models: merged,
+    };
+
+    localStorage.setItem(INCREMENTAL_LEDGER_KEY, JSON.stringify(payload));
+    return merged;
+  } catch {
+    return latestModels;
+  }
+}
+
+export function getIncrementalLedgerStats(): {
+  revisionCount: number;
+  totalModels: number;
+  benchmarkedModels: number;
+  lastUpdatedIso: string | null;
+} {
+  try {
+    const raw = localStorage.getItem(INCREMENTAL_LEDGER_KEY);
+    if (!raw) {
+      return {
+        revisionCount: 1,
+        totalModels: BASELINE_MODELS.length + HISTORICAL_MILESTONE_MODELS.length,
+        benchmarkedModels: BASELINE_MODELS.length,
+        lastUpdatedIso: null,
+      };
+    }
+    const parsed: IncrementalLedgerPayload = JSON.parse(raw);
+    return {
+      revisionCount: parsed.revisionCount || 1,
+      totalModels: parsed.totalModels || parsed.models?.length || 0,
+      benchmarkedModels: parsed.benchmarkedModels || 0,
+      lastUpdatedIso: parsed.lastUpdatedIso || null,
+    };
+  } catch {
+    return {
+      revisionCount: 1,
+      totalModels: BASELINE_MODELS.length + HISTORICAL_MILESTONE_MODELS.length,
+      benchmarkedModels: BASELINE_MODELS.length,
+      lastUpdatedIso: null,
+    };
+  }
+}
+
+export function generateIncrementalLedgerJson(
+  currentModels: AIModelBenchmark[]
+): string {
+  const merged = syncIncrementalLocalStorageLedger(currentModels);
+  const stats = getIncrementalLedgerStats();
+  const payload: IncrementalLedgerPayload = {
+    schemaVersion: '1.0.0',
+    lastUpdatedIso: new Date().toISOString(),
+    revisionCount: stats.revisionCount,
+    totalModels: merged.length,
+    benchmarkedModels: merged.filter(
+      (m) => m.hasVerifiedBenchmarks !== false || m.isCustomLocal
+    ).length,
+    models: merged,
+  };
+  return JSON.stringify(payload, null, 2);
 }
 
 const PROVIDER_DISPLAY_MAP: Record<string, string> = {
@@ -1927,11 +2083,36 @@ export async function fetchBenchmarksWithCache(
     }
   }
 
+  // Step F: Optional static repository ledger (/data/historical-ledger.json) + persistent Incremental Browser Ledger
+  if (typeof window !== 'undefined') {
+    try {
+      const staticLedgerRes = await fetch('./data/historical-ledger.json', {
+        method: 'GET',
+        headers: { Accept: 'application/json' },
+      });
+      if (staticLedgerRes.ok) {
+        const staticLedgerData = await staticLedgerRes.json();
+        if (Array.isArray(staticLedgerData?.models)) {
+          const mergedWithStatic = mergeModelListsIncrementally(
+            enrichedModels,
+            staticLedgerData.models
+          );
+          enrichedModels.length = 0;
+          enrichedModels.push(...mergedWithStatic);
+        }
+      }
+    } catch {
+      // Static ledger file is optional when running in dev or offline
+    }
+  }
+
+  const finalIncrementalModels = syncIncrementalLocalStorageLedger(enrichedModels);
+
   const now = Date.now();
   const payload: StoredCachePayload = {
     timestamp: now,
     ttlMinutes,
-    models: enrichedModels,
+    models: finalIncrementalModels,
     liveCatalog,
     openRouterCount,
     huggingFaceCount,
@@ -1950,7 +2131,7 @@ export async function fetchBenchmarksWithCache(
     try {
       const compactPayload: StoredCachePayload = {
         ...payload,
-        models: enrichedModels.slice(0, 150),
+        models: finalIncrementalModels.slice(0, 150),
         liveCatalog: liveCatalog.slice(0, 80),
       };
       localStorage.setItem(CACHE_KEY_DATA, JSON.stringify(compactPayload));
@@ -1963,7 +2144,7 @@ export async function fetchBenchmarksWithCache(
     orStatus === 'ok' || hfStatus === 'ok' || arenaStatus === 'ok';
 
   return {
-    models: enrichedModels,
+    models: finalIncrementalModels,
     liveCatalog,
     cacheStats: {
       source: anySuccess ? 'live-api' : 'fallback-baseline',

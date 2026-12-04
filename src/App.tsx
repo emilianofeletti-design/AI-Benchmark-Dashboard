@@ -31,6 +31,8 @@ import {
   clearLocalApiCache,
   fetchBenchmarksWithCache,
   generateBenchmarkCsv,
+  generateIncrementalLedgerJson,
+  getIncrementalLedgerStats,
   loadCustomModels,
   loadUserPreferences,
   saveCustomModels,
@@ -432,7 +434,25 @@ export default function App() {
     showToast(`Esportato file CSV locale con ${filteredModels.length} modelli.`);
   }, [filteredModels, preferences.visibleMetrics, showToast]);
 
-  // Clear local API cache and re-fetch
+  // Export full incremental historical JSON ledger (compatible with public/data/historical-ledger.json)
+  const handleExportIncrementalJson = useCallback(() => {
+    const jsonContent = generateIncrementalLedgerJson(allModels);
+    const blob = new Blob([jsonContent], { type: 'application/json;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.setAttribute('download', 'historical-ledger.json');
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
+    const stats = getIncrementalLedgerStats();
+    showToast(
+      `Scaricato historical-ledger.json incrementale (${allModels.length} modelli, Rev #${stats.revisionCount}).`
+    );
+  }, [allModels, showToast]);
+
+  // Clear local API cache and re-fetch (preserving the append-only incremental ledger)
   const handleClearCache = () => {
     clearLocalApiCache();
     syncBenchmarkData(true);
@@ -1155,6 +1175,16 @@ export default function App() {
                   <option value={1440}>24 Ore</option>
                 </select>
               </div>
+
+              <button
+                type="button"
+                onClick={handleExportIncrementalJson}
+                title="Scarica lo storico JSON incrementale completo (compatibile con public/data/historical-ledger.json)"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-blue-700 dark:text-blue-300 bg-blue-50 dark:bg-blue-950/50 border border-blue-200 dark:border-blue-800/70 hover:bg-blue-100 dark:hover:bg-blue-900/60 rounded-lg transition-colors cursor-pointer"
+              >
+                <Download className="w-3.5 h-3.5" />
+                <span>Scarica JSON Incrementale</span>
+              </button>
 
               <button
                 type="button"

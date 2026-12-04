@@ -57,11 +57,15 @@ L'applicazione interroga direttamente dal browser soltanto endpoint pubblici con
 2. **ALL-Bench Open Leaderboard** (`https://raw.githubusercontent.com/final-bench/ALL-Bench-Leaderboard/main/all_bench_leaderboard_v2.1.json`) — Repository pubblico su GitHub con punteggi multi-benchmark (*MMLU-Pro*, *GPQA Diamond*, *SWE-bench*, *LiveCodeBench*, *MATH-500*, *HumanEval*, *Arena ELO*).
 3. **EvanZhouDev Open AI Model Index** (`https://raw.githubusercontent.com/EvanZhouDev/ai-model-index/main/data/llm/gpqa.json` e `math-500.json`) — Dataset open-source su GitHub per la verifica incrociata dei benchmark scientifici e matematici.
 4. **Hugging Face Hub Public API** (`https://huggingface.co/api/models`) — API pubblica gratuita per metadati, download e like dei modelli open-weight (*Qwen*, *Llama*, *DeepSeek*, *Mistral*, *GLM*).
-5. **Dataset Storico Verificato (2018–2026) & Importazione Locale**: se l'utente è offline o un endpoint esterno non risponde, l'app utilizza automaticamente il dataset verificato integrato e permette di importare o aggiornare qualsiasi punteggio tramite file JSON/CSV locale.
+5. **Storico Dati JSON Incrementale (`public/data/historical-ledger.json` + Ledger Append-Only)**:
+   - L'applicazione mantiene un **registro storico incrementale a 3 livelli** così che nessun modello o punteggio scoperto nel tempo vada mai perso (nemmeno se un'API esterna rimuove un vecchio modello o se si svuota la cache TTL):
+     1. **File JSON Incrementale nel Repository (`public/data/historical-ledger.json`)**: caricato automaticamente all'avvio dall'app su GitHub Pages.
+     2. **Ledger Incrementale Permanente nel Browser (`aibench_incremental_ledger_v1` in `localStorage`)**: ad ogni sincronizzazione live, i nuovi modelli e i nuovi benchmark verificati vengono fusi in modalità *append-only* (senza mai sovrascrivere un punteggio verificato con `null`).
+     3. **Esportazione 1-Click & CLI (`npm run sync:ledger`)**: puoi scaricare il file `historical-ledger.json` aggiornato direttamente dalla UI (*"Scarica JSON Incrementale"*) oppure aggiornarlo da terminale o tramite GitHub Actions con `npm run sync:ledger`.
 
 ---
 
-## Installazione e Avvio in Locale
+## Installazione, Aggiornamento Storico JSON e Avvio in Locale
 
 Assicurati di avere installato **Node.js 18+** (o **Bun**).
 
@@ -72,10 +76,13 @@ npm install
 # 2. Avvia il server di sviluppo locale (http://localhost:3000)
 npm run dev
 
-# 3. Verifica la compilazione TypeScript
+# 3. Aggiorna lo storico JSON incrementale (public/data/historical-ledger.json) dalle API pubbliche
+npm run sync:ledger
+
+# 4. Verifica la compilazione TypeScript
 npm run lint
 
-# 4. Genera la build statica di produzione nella cartella dist/
+# 5. Genera la build statica di produzione nella cartella dist/
 npm run build
 ```
 
