@@ -1,0 +1,6 @@
+{
+  "name": "AIBenchmark Atlas — Confronto Prestazioni Modelli AI",
+  "description": "Dashboard open-source per visualizzare e confrontare i benchmark dei modelli AI con grafici interattivi Chart.js, API live OpenRouter e Hugging Face, caching locale ed esportazione CSV.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
