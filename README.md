@@ -92,13 +92,20 @@ npm run build
 
 Il file `vite.config.ts` è già configurato con `base: './'`, quindi tutti i percorsi degli asset generati in `dist/` sono relativi e funzionano immediatamente sia su un dominio radice (`https://tuo-utente.github.io/`) sia in una sottocartella (`https://tuo-utente.github.io/nome-repo/`).
 
-### Metodo 1: Tramite GitHub Actions (Consigliato)
-1. Carica il codice sul tuo repository GitHub.
-2. Vai su **Settings → Pages** nel tuo repository GitHub.
-3. Sotto **Build and deployment → Source**, seleziona **GitHub Actions** e usa il workflow statico standard per Vite/Node (`npm ci && npm run build`, pubblicando la cartella `./dist`).
+### Metodo 1: Aggiornamento Automatico Giornaliero & Deploy via GitHub Actions (Consigliato)
+Il repository include già il workflow automatico [`.github/workflows/sync-and-deploy.yml`](./.github/workflows/sync-and-deploy.yml):
+1. Carica il codice sul tuo repository GitHub (branch `main`).
+2. Vai su **Settings → Pages** → **Build and deployment → Source** e seleziona **GitHub Actions**.
+3. Vai su **Settings → Actions → General → Workflow permissions** e verifica che sia attivo **Read and write permissions** (necessario per salvare il commit giornaliero di `public/data/historical-ledger.json`).
+
+Da quel momento, **ogni giorno alle 06:00 UTC** (oppure manualmente con un clic su *Actions → Run workflow*), GitHub Actions:
+- interroga automaticamente **OpenRouter**, **Artificial Analysis**, **ALL-Bench**, **EvanZhouDev** e **Hugging Face** (senza alcuna API key),
+- integra eventuali nuovi modelli usciti e riallinea i punteggi nel registro incrementale `public/data/historical-ledger.json`,
+- esegue il commit automatico dello storico aggiornato e ripubblica il sito statico su **GitHub Pages**.
 
 ### Metodo 2: Deploy Manuale dalla cartella `dist/`
 ```bash
+npm run sync:ledger
 npm run build
 npx gh-pages -d dist
 ```

@@ -51,6 +51,8 @@ export interface AIModelBenchmark {
   hfLikes?: number;
   liveApiSynced?: boolean;
   hasVerifiedBenchmarks?: boolean;
+  aaIntelligenceIndex?: number | null;
+  autoSyncedAt?: string;
   isHistoricalMilestone?: boolean;
   historicalEraNote?: string;
   historicalLegacyBench?: {

@@ -160,23 +160,36 @@ export const BenchmarkCharts: React.FC<BenchmarkChartsProps> = ({
   );
 
   const comparedModels = useMemo(() => {
-    const radarCapable = models.filter(
+    const anyRadarCapable = models.filter(
+      (m) =>
+        effectiveRadarMetrics.filter((rm) => m[rm.key] !== null).length >= 1
+    );
+    const fullRadarCapable = anyRadarCapable.filter(
       (m) =>
         effectiveRadarMetrics.filter((rm) => m[rm.key] !== null).length >= 3
     );
-    const pool = radarCapable.length > 0 ? radarCapable : models;
-    const selected = pool.filter((m) =>
+    // Respect every model explicitly picked by the user as long as it has at least 1 radar metric
+    const selected = anyRadarCapable.filter((m) =>
       preferences.comparedModelIds.includes(m.id)
     );
-    return selected.length > 0 ? selected.slice(0, 6) : pool.slice(0, 5);
+    if (selected.length > 0) return selected.slice(0, 6);
+    const fallbackPool =
+      fullRadarCapable.length > 0
+        ? fullRadarCapable
+        : anyRadarCapable.length > 0
+        ? anyRadarCapable
+        : models;
+    return fallbackPool.slice(0, 5);
   }, [models, preferences.comparedModelIds, effectiveRadarMetrics]);
 
   const uncomparedModels = useMemo(
     () =>
       benchmarkedModels.filter(
-        (m) => !comparedModels.some((c) => c.id === m.id)
+        (m) =>
+          !comparedModels.some((c) => c.id === m.id) &&
+          effectiveRadarMetrics.some((rm) => m[rm.key] !== null)
       ),
-    [benchmarkedModels, comparedModels]
+    [benchmarkedModels, comparedModels, effectiveRadarMetrics]
   );
 
   const activeBarMetricDef: MetricDefinition = useMemo(
@@ -372,9 +385,8 @@ export const BenchmarkCharts: React.FC<BenchmarkChartsProps> = ({
         const palette = MODEL_PALETTE[idx % MODEL_PALETTE.length];
         return {
           label: model.name,
-          data: effectiveRadarMetrics.map(
-            (m) => getMetricValue(model, m.key) ?? radarMinScale
-          ),
+          data: effectiveRadarMetrics.map((m) => getMetricValue(model, m.key)),
+          spanGaps: true,
           backgroundColor: palette.bg,
           borderColor: palette.border,
           pointBackgroundColor: palette.point,
@@ -387,7 +399,7 @@ export const BenchmarkCharts: React.FC<BenchmarkChartsProps> = ({
         };
       }),
     };
-  }, [comparedModels, effectiveRadarMetrics, isDark, radarMinScale]);
+  }, [comparedModels, effectiveRadarMetrics, isDark]);
 
   const radarOptions: ChartOptions<'radar'> = useMemo(
     () => ({
@@ -472,7 +484,7 @@ export const BenchmarkCharts: React.FC<BenchmarkChartsProps> = ({
     ]
   );
 
-  // 2. Bar Chart Data & Options (cap at top 32 models to keep chart readable when viewing full 350+ catalog)
+  // 2. Bar Chart Data & Options (cap at top 40 models to keep chart readable while showing full frontier lineup)
   const sortedBarModels = useMemo(() => {
     const valid = models.filter(
       (m) => getMetricValue(m, activeBarMetricDef.key) !== null
@@ -482,7 +494,7 @@ export const BenchmarkCharts: React.FC<BenchmarkChartsProps> = ({
       const valB = getMetricValue(b, activeBarMetricDef.key) ?? 0;
       return activeBarMetricDef.higherIsBetter ? valB - valA : valA - valB;
     });
-    return valid.slice(0, 32);
+    return valid.slice(0, 40);
   }, [models, activeBarMetricDef]);
 
   const barData = useMemo(() => {
@@ -847,36 +859,51 @@ export const BenchmarkCharts: React.FC<BenchmarkChartsProps> = ({
           h: number;
         }> = [];
 
-        for (const pt of visiblePoints) {
+        // Prioritize highest-scoring Y points first and try 4 offsets (right, left, above, below)
+        const labelPriorityPoints = [...visiblePoints].sort((a, b) =>
+          paretoYDef.higherIsBetter ? b.valY - a.valY : a.valY - b.valY
+        );
+
+        for (const pt of labelPriorityPoints) {
           const label = pt.shortName;
           const textWidth = ctx.measureText(label).width;
           const labelHeight = 14;
 
-          let drawX = pt.px + 10;
-          let drawY = pt.py - 2;
-          if (drawX + textWidth > chartArea.right - 4) {
-            drawX = pt.px - textWidth - 10;
-          }
-          if (drawY < chartArea.top + 10) {
-            drawY = chartArea.top + 10;
-          }
+          const candidates = [
+            { x: pt.px + 10, y: pt.py - 2 },
+            { x: pt.px - textWidth - 10, y: pt.py - 2 },
+            { x: pt.px - textWidth / 2, y: pt.py - 14 },
+            { x: pt.px - textWidth / 2, y: pt.py + 14 },
+          ];
 
-          const collides = placedBoxes.some(
-            (box) =>
-              drawX < box.x + box.w + 4 &&
-              drawX + textWidth + 4 > box.x &&
-              drawY < box.y + box.h + 2 &&
-              drawY + labelHeight + 2 > box.y
-          );
+          for (const cand of candidates) {
+            const drawX = Math.min(
+              chartArea.right - textWidth - 4,
+              Math.max(chartArea.left + 4, cand.x)
+            );
+            const drawY = Math.min(
+              chartArea.bottom - labelHeight / 2 - 2,
+              Math.max(chartArea.top + labelHeight / 2 + 2, cand.y)
+            );
 
-          if (!collides) {
-            ctx.fillText(label, drawX, drawY);
-            placedBoxes.push({
-              x: drawX,
-              y: drawY,
-              w: textWidth,
-              h: labelHeight,
-            });
+            const collides = placedBoxes.some(
+              (box) =>
+                drawX < box.x + box.w + 4 &&
+                drawX + textWidth + 4 > box.x &&
+                drawY - labelHeight / 2 < box.y + box.h + 2 &&
+                drawY + labelHeight / 2 + 2 > box.y
+            );
+
+            if (!collides) {
+              ctx.fillText(label, drawX, drawY);
+              placedBoxes.push({
+                x: drawX,
+                y: drawY - labelHeight / 2,
+                w: textWidth,
+                h: labelHeight,
+              });
+              break;
+            }
           }
         }
 

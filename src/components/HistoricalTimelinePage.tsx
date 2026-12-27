@@ -21,6 +21,12 @@ import {
   Camera,
 } from 'lucide-react';
 import { AIModelBenchmark } from '../types/benchmark';
+import {
+  canExportTimelineVideo,
+  startCanvasVideoRecording,
+  supportsMp4Export,
+  type CanvasVideoRecorder,
+} from '../utils/videoExporter';
 
 export type TimelineMetricOption =
   | 'average'
@@ -292,6 +298,7 @@ export const HistoricalTimelinePage: React.FC<HistoricalTimelinePageProps> = ({
   const [licenseScope, setLicenseScope] = useState<
     'all' | 'Proprietario' | 'Open-Weight'
   >('all');
+  const [providerScope, setProviderScope] = useState<string>('all');
   const [useDashboardFilters, setUseDashboardFilters] = useState(false);
   const [showSotaCurve, setShowSotaCurve] = useState(true);
   const [showDensityBars, setShowDensityBars] = useState(true);
@@ -329,6 +336,7 @@ export const HistoricalTimelinePage: React.FC<HistoricalTimelinePageProps> = ({
     canvasH: number;
   } | null>(null);
   const [isRecordingWebm, setIsRecordingWebm] = useState(false);
+  const [recordEndHoldPulse, setRecordEndHoldPulse] = useState(0);
   const [recordingStatus, setRecordingStatus] = useState<string | null>(null);
 
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
@@ -337,7 +345,7 @@ export const HistoricalTimelinePage: React.FC<HistoricalTimelinePageProps> = ({
   const pointCoordsRef = useRef<CanvasPointCoord[]>([]);
   const progressRef = useRef(progress);
   progressRef.current = progress;
-  const mediaRecorderRef = useRef<MediaRecorder | null>(null);
+  const videoRecorderRef = useRef<CanvasVideoRecorder | null>(null);
   const resizeStartRef = useRef<{ startY: number; startHeight: number } | null>(
     null
   );
@@ -403,6 +411,9 @@ export const HistoricalTimelinePage: React.FC<HistoricalTimelinePageProps> = ({
 
       for (const model of sourcePool) {
         if (licenseScope !== 'all' && model.license !== licenseScope) {
+          continue;
+        }
+        if (providerScope !== 'all' && model.provider !== providerScope) {
           continue;
         }
         const isAllowedRegular =
@@ -553,10 +564,21 @@ export const HistoricalTimelinePage: React.FC<HistoricalTimelinePageProps> = ({
       useDashboardFilters,
       activeFilterCount,
       licenseScope,
+      providerScope,
       selectedMetric,
       metricConfig.decimals,
       metricConfig.includePioneers,
     ]);
+
+  const timelineProviders = useMemo(() => {
+    const set = new Set<string>();
+    for (const m of allModels) {
+      if (m.hasVerifiedBenchmarks !== false || m.isCustomLocal) {
+        set.add(m.provider);
+      }
+    }
+    return Array.from(set).sort();
+  }, [allModels]);
 
   const maxMonthDensity = useMemo(() => {
     let m = 1;
@@ -728,28 +750,58 @@ export const HistoricalTimelinePage: React.FC<HistoricalTimelinePageProps> = ({
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [timelineEntries.length, handleStep]);
 
-  // Stop MediaRecorder automatically when recording finishes
-  useEffect(() => {
-    if (isRecordingWebm && progress >= 1 && mediaRecorderRef.current) {
-      const timer = window.setTimeout(() => {
-        if (
-          mediaRecorderRef.current &&
-          mediaRecorderRef.current.state === 'recording'
-        ) {
-          mediaRecorderRef.current.stop();
-        }
-      }, 450);
-      return () => window.clearTimeout(timer);
+  const finalizeVideoRecording = useCallback(async () => {
+    const rec = videoRecorderRef.current;
+    if (!rec) return;
+    videoRecorderRef.current = null;
+    setRecordingStatus('Finalizzazione file video...');
+    try {
+      const result = await rec.stop();
+      const url = URL.createObjectURL(result.blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `ai-benchmark-timeline-${selectedMetric}.${result.extension}`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      window.setTimeout(() => URL.revokeObjectURL(url), 10_000);
+      const secs = Math.max(1, Math.round(result.durationSec));
+      setRecordingStatus(
+        `Video .${result.extension} (${secs}s) esportato — pronto per Facebook e social.`
+      );
+    } catch {
+      setRecordingStatus('Errore durante la finalizzazione del video.');
+    } finally {
+      setIsRecordingWebm(false);
+      setRecordEndHoldPulse(0);
+      window.setTimeout(() => setRecordingStatus(null), 5000);
     }
-  }, [isRecordingWebm, progress]);
+  }, [selectedMetric]);
+
+  // Hold final frame with lightweight redraws so the final Record Storico Assoluto stays clearly visible in the exported video
+  useEffect(() => {
+    if (isRecordingWebm && progress >= 1 && videoRecorderRef.current) {
+      const pulseInterval = window.setInterval(() => {
+        setRecordEndHoldPulse((p) => p + 1);
+      }, 70);
+      const timer = window.setTimeout(() => {
+        window.clearInterval(pulseInterval);
+        setRecordEndHoldPulse(0);
+        void finalizeVideoRecording();
+      }, 1850);
+      return () => {
+        window.clearInterval(pulseInterval);
+        window.clearTimeout(timer);
+      };
+    }
+    setRecordEndHoldPulse(0);
+  }, [isRecordingWebm, progress, finalizeVideoRecording]);
 
   useEffect(() => {
     return () => {
-      if (
-        mediaRecorderRef.current &&
-        mediaRecorderRef.current.state === 'recording'
-      ) {
-        mediaRecorderRef.current.stop();
+      if (videoRecorderRef.current) {
+        videoRecorderRef.current.abort();
+        videoRecorderRef.current = null;
       }
     };
   }, []);
@@ -784,12 +836,30 @@ export const HistoricalTimelinePage: React.FC<HistoricalTimelinePageProps> = ({
     [revealedEntries]
   );
 
+  const compareLeaderRank = useCallback(
+    (
+      a: TimelineEntry & { score: number },
+      b: TimelineEntry & { score: number }
+    ): number => {
+      if (a.score !== b.score) return a.score - b.score;
+      const eloA = a.model.arenaElo ?? 0;
+      const eloB = b.model.arenaElo ?? 0;
+      if (eloA !== eloB) return eloA - eloB;
+      const aaA = a.model.aaIntelligenceIndex ?? 0;
+      const aaB = b.model.aaIntelligenceIndex ?? 0;
+      if (aaA !== aaB) return aaA - aaB;
+      if (a.monthIndex !== b.monthIndex) return a.monthIndex - b.monthIndex;
+      return a.model.name.localeCompare(b.model.name);
+    },
+    []
+  );
+
   const historicalLeader = useMemo(() => {
     if (numericRevealed.length === 0) return null;
     return numericRevealed.reduce((best, item) =>
-      item.score > best.score ? item : best
+      compareLeaderRank(item, best) > 0 ? item : best
     );
-  }, [numericRevealed]);
+  }, [numericRevealed, compareLeaderRank]);
 
   const historicalOpenLeader = useMemo(() => {
     const openOnes = numericRevealed.filter(
@@ -797,17 +867,91 @@ export const HistoricalTimelinePage: React.FC<HistoricalTimelinePageProps> = ({
     );
     if (openOnes.length === 0) return null;
     return openOnes.reduce((best, item) =>
-      item.score > best.score ? item : best
+      compareLeaderRank(item, best) > 0 ? item : best
     );
-  }, [numericRevealed]);
+  }, [numericRevealed, compareLeaderRank]);
 
   const topRankAtMoment = useMemo(() => {
-    return [...numericRevealed].sort((a, b) => b.score - a.score).slice(0, 8);
-  }, [numericRevealed]);
+    return [...numericRevealed]
+      .sort((a, b) => compareLeaderRank(b, a))
+      .slice(0, 8);
+  }, [numericRevealed, compareLeaderRank]);
 
   const recentDrops = useMemo(() => {
     return [...revealedEntries].reverse().slice(0, 18);
   }, [revealedEntries]);
+
+  // Per-year statistics: release count, average intelligence, and max intelligence reached
+  const yearStatsMap = useMemo(() => {
+    const map = new Map<
+      number,
+      {
+        year: number;
+        totalCount: number;
+        revealedCount: number;
+        displayCount: number;
+        avgScore: number | null;
+        maxScore: number | null;
+        isReached: boolean;
+      }
+    >();
+
+    const minY = Math.floor(minMonthIdx / 12);
+    const maxY = Math.floor(maxMonthIdx / 12);
+
+    for (let yr = minY; yr <= maxY; yr++) {
+      const allInYr: TimelineEntry[] = [];
+      const revInYr: TimelineEntry[] = [];
+
+      for (let i = 0; i < timelineEntries.length; i++) {
+        const entry = timelineEntries[i];
+        if (Math.floor(entry.monthIndex / 12) === yr) {
+          allInYr.push(entry);
+          if (i <= currentMaxIdx) {
+            revInYr.push(entry);
+          }
+        }
+      }
+
+      const isReached = revInYr.length > 0;
+      const targetPool = isReached ? revInYr : allInYr;
+      const numericScores = targetPool
+        .map((e) => e.score)
+        .filter((s): s is number => typeof s === 'number' && !Number.isNaN(s));
+
+      let avgScore: number | null = null;
+      let maxScore: number | null = null;
+
+      if (numericScores.length > 0) {
+        avgScore = Number(
+          (
+            numericScores.reduce((sum, v) => sum + v, 0) / numericScores.length
+          ).toFixed(metricConfig.decimals)
+        );
+        maxScore = Number(
+          Math.max(...numericScores).toFixed(metricConfig.decimals)
+        );
+      }
+
+      map.set(yr, {
+        year: yr,
+        totalCount: allInYr.length,
+        revealedCount: revInYr.length,
+        displayCount: isReached ? revInYr.length : allInYr.length,
+        avgScore,
+        maxScore,
+        isReached,
+      });
+    }
+
+    return map;
+  }, [
+    timelineEntries,
+    currentMaxIdx,
+    minMonthIdx,
+    maxMonthIdx,
+    metricConfig.decimals,
+  ]);
 
   // Draw High-DPI Proportional Calendar Timeline Canvas
   useEffect(() => {
@@ -857,12 +1001,12 @@ export const HistoricalTimelinePage: React.FC<HistoricalTimelinePageProps> = ({
     const padTop = 42;
     const densityReserve = showDensityBars ? 26 : 0;
     const pioneerReserve = hasAnyPioneerCheckpoints ? 30 : 0;
-    const padBottom = 42 + pioneerReserve + densityReserve;
+    const padBottom = 56 + pioneerReserve + densityReserve;
     const plotW = Math.max(120, width - padLeft - padRight);
     const plotH = Math.max(140, height - padTop - padBottom);
     const pioneerY = padTop + plotH + 18;
     const densityBaseY = padTop + plotH + pioneerReserve + densityReserve;
-    const xAxisY = densityBaseY + 10;
+    const xAxisY = densityBaseY + 8;
 
     plotBoundsRef.current = { padLeft, plotW };
 
@@ -928,8 +1072,9 @@ export const HistoricalTimelinePage: React.FC<HistoricalTimelinePageProps> = ({
       });
     }
 
-    // 2b. Documentary Era Watermark & Historic Inflection Markers
+    // 2b. Documentary Era Watermark + Active Year Release Count, Average & Max Intelligence
     const activeYear = Math.floor(playheadMonthIdx / 12);
+    const activeYrStats = yearStatsMap.get(activeYear);
     const activeEraLabel =
       activeYear <= 2021
         ? 'CAPITOLO I · ERA PIONIERI & PRE-TRAINING'
@@ -942,20 +1087,68 @@ export const HistoricalTimelinePage: React.FC<HistoricalTimelinePageProps> = ({
     if (width >= 540) {
       ctx.save();
       ctx.font = "800 44px 'JetBrains Mono', monospace";
+      const yearStr = String(activeYear);
+      const yearW = ctx.measureText(yearStr).width;
       ctx.fillStyle = isDark
-        ? 'rgba(148, 163, 184, 0.08)'
-        : 'rgba(15, 23, 42, 0.055)';
+        ? 'rgba(148, 163, 184, 0.16)'
+        : 'rgba(15, 23, 42, 0.11)';
       ctx.textAlign = 'left';
       ctx.textBaseline = 'top';
-      ctx.fillText(String(activeYear), padLeft + 14, padTop + 8);
+      ctx.fillText(yearStr, padLeft + 14, padTop + 8);
+
+      if (activeYrStats) {
+        const statsX = padLeft + 14 + yearW + 14;
+        const unitSuffix =
+          metricConfig.unit === '%' ? '%' : ` ${metricConfig.unit}`;
+        const countLabel =
+          activeYrStats.revealedCount > 0 &&
+          activeYrStats.revealedCount < activeYrStats.totalCount
+            ? `${activeYrStats.revealedCount}/${activeYrStats.totalCount} RILASCI NELL'ANNO`
+            : `${activeYrStats.displayCount} ${
+                activeYrStats.displayCount === 1
+                  ? "RILASCIO NELL'ANNO"
+                  : "RILASCI NELL'ANNO"
+              }`;
+        const intelLabel =
+          activeYrStats.avgScore !== null && activeYrStats.maxScore !== null
+            ? `INTELLIGENZA MEDIA: ${activeYrStats.avgScore.toFixed(
+                metricConfig.decimals
+              )}${unitSuffix}  ·  MAX: ${activeYrStats.maxScore.toFixed(
+                metricConfig.decimals
+              )}${unitSuffix}`
+            : 'ERA PIONIERI PRE-BENCHMARK MODERNI';
+
+        ctx.font = "700 11px 'JetBrains Mono', monospace";
+        ctx.fillStyle = isDark
+          ? 'rgba(96, 165, 250, 0.9)'
+          : 'rgba(37, 99, 235, 0.88)';
+        ctx.fillText(countLabel, statsX, padTop + 14);
+
+        ctx.font = "600 11px 'JetBrains Mono', monospace";
+        ctx.fillStyle = isDark
+          ? 'rgba(226, 232, 240, 0.85)'
+          : 'rgba(30, 41, 59, 0.85)';
+        ctx.fillText(intelLabel, statsX, padTop + 31);
+      }
 
       ctx.font = "600 10px 'JetBrains Mono', monospace";
       ctx.fillStyle = isDark
-        ? 'rgba(148, 163, 184, 0.55)'
-        : 'rgba(100, 116, 139, 0.75)';
-      ctx.fillText(activeEraLabel, padLeft + 16, padTop + 54);
+        ? 'rgba(148, 163, 184, 0.58)'
+        : 'rgba(100, 116, 139, 0.78)';
+      ctx.fillText(activeEraLabel, padLeft + 16, padTop + 56);
       ctx.restore();
     }
+
+    // Reserve HUD bounding box so point labels never overlap the on-canvas Record card
+    const recordHudBox =
+      width >= 540 && plotH >= 220
+        ? {
+            x: padLeft + 14,
+            y: padTop + 74,
+            w: Math.min(318, Math.max(246, Math.floor(plotW * 0.34))),
+            h: historicalOpenLeader && plotH >= 270 ? 84 : 58,
+          }
+        : null;
 
     const milestones = [
       { ym: '2020-06', label: 'GPT-3' },
@@ -1044,8 +1237,7 @@ export const HistoricalTimelinePage: React.FC<HistoricalTimelinePageProps> = ({
       ctx.fillText('Uscite/mese', padLeft - 10, densityBaseY - 8);
     }
 
-    // 4. Adaptive Proportional Time Axis Ticks (Years when full, Quarters/Months when zoomed)
-    ctx.font = "500 11px 'DM Sans', sans-serif";
+    // 4. Adaptive Proportional Time Axis Ticks (Years with Release Count + Avg & Max Intelligence)
     ctx.textAlign = 'center';
     ctx.textBaseline = 'top';
     let lastTickRight = -Infinity;
@@ -1054,15 +1246,66 @@ export const HistoricalTimelinePage: React.FC<HistoricalTimelinePageProps> = ({
       for (let yr = minYear; yr <= maxYear; yr++) {
         const startM = Math.max(minMonthIdx, yr * 12);
         const endM = Math.min(maxMonthIdx + 1, (yr + 1) * 12);
+        const t1 = (startM - minMonthIdx) / totalMonthsSpan;
+        const t2 = (endM - minMonthIdx) / totalMonthsSpan;
+        const colW = mapTimeToX(t2) - mapTimeToX(t1);
         const midT = ((startM + endM) / 2 - minMonthIdx) / totalMonthsSpan;
         const cx = mapTimeToX(midT);
-        if (cx < padLeft + 10 || cx > padLeft + plotW - 10) continue;
-        const txt = String(yr);
-        const tw = ctx.measureText(txt).width;
-        if (cx - tw / 2 > lastTickRight + 10) {
-          ctx.fillStyle = axisLabelColor;
-          ctx.fillText(txt, cx, xAxisY);
-          lastTickRight = cx + tw / 2;
+        if (cx < padLeft + 14 || cx > padLeft + plotW - 14) continue;
+
+        const yStats = yearStatsMap.get(yr);
+        const count = yStats?.displayCount ?? 0;
+        const isCurrentYr = yr === activeYear;
+        const unitShort = metricConfig.unit === '%' ? '%' : '';
+
+        const topLine =
+          colW >= 115
+            ? `${yr} · ${count} ${count === 1 ? 'ril.' : 'ril.'}`
+            : `${yr} (${count})`;
+
+        const subLine =
+          yStats && yStats.avgScore !== null && yStats.maxScore !== null
+            ? colW >= 118
+              ? `Med ${yStats.avgScore.toFixed(metricConfig.decimals)}${unitShort} · Max ${yStats.maxScore.toFixed(metricConfig.decimals)}${unitShort}`
+              : `M:${yStats.avgScore.toFixed(metricConfig.decimals)}${unitShort} · Mx:${yStats.maxScore.toFixed(metricConfig.decimals)}${unitShort}`
+            : count > 0
+            ? 'Pionieri'
+            : '';
+
+        ctx.font = isCurrentYr
+          ? "700 11px 'JetBrains Mono', monospace"
+          : "600 10.5px 'JetBrains Mono', monospace";
+        const topW = ctx.measureText(topLine).width;
+        ctx.font = "500 9.5px 'JetBrains Mono', monospace";
+        const subW = subLine ? ctx.measureText(subLine).width : 0;
+        const maxW = Math.max(topW, subW);
+
+        if (cx - maxW / 2 > lastTickRight + 6) {
+          ctx.font = isCurrentYr
+            ? "700 11px 'JetBrains Mono', monospace"
+            : "600 10.5px 'JetBrains Mono', monospace";
+          ctx.fillStyle = isCurrentYr
+            ? isDark
+              ? '#60a5fa'
+              : '#2563eb'
+            : yStats?.isReached
+            ? isDark
+              ? '#cbd5e1'
+              : '#334155'
+            : axisLabelColor;
+          ctx.fillText(topLine, cx, xAxisY);
+
+          if (subLine) {
+            ctx.font = "500 9.5px 'JetBrains Mono', monospace";
+            ctx.fillStyle = isCurrentYr
+              ? isDark
+                ? '#93c5fd'
+                : '#1d4ed8'
+              : axisLabelColor;
+            ctx.fillText(subLine, cx, xAxisY + 14);
+          }
+
+          lastTickRight = cx + maxW / 2;
         }
       }
     } else {
@@ -1074,6 +1317,7 @@ export const HistoricalTimelinePage: React.FC<HistoricalTimelinePageProps> = ({
         const cx = mapTimeToX((mIdx - minMonthIdx + 0.5) / totalMonthsSpan);
         if (cx < padLeft + 14 || cx > padLeft + plotW - 14) continue;
         const txt = monthIndexToShortIt(mIdx);
+        ctx.font = "500 11px 'DM Sans', sans-serif";
         const tw = ctx.measureText(txt).width;
         if (cx - tw / 2 > lastTickRight + 10) {
           ctx.fillStyle = axisLabelColor;
@@ -1148,6 +1392,22 @@ export const HistoricalTimelinePage: React.FC<HistoricalTimelinePageProps> = ({
       }
     }
 
+    // 5b. Active All-Time Record Horizontal Ceiling Line
+    if (historicalLeader && showSotaCurve) {
+      const recordY = getY(historicalLeader.score);
+      ctx.save();
+      ctx.strokeStyle = isDark
+        ? 'rgba(245, 158, 11, 0.52)'
+        : 'rgba(217, 119, 6, 0.45)';
+      ctx.lineWidth = 1.25;
+      ctx.setLineDash([5, 4]);
+      ctx.beginPath();
+      ctx.moveTo(padLeft, recordY);
+      ctx.lineTo(padLeft + plotW, recordY);
+      ctx.stroke();
+      ctx.restore();
+    }
+
     // 6. Vertical Playhead Line
     if (timelineEntries.length > 1) {
       ctx.save();
@@ -1172,6 +1432,7 @@ export const HistoricalTimelinePage: React.FC<HistoricalTimelinePageProps> = ({
       priority: number;
       color: string;
       isPioneer?: boolean;
+      isLeader?: boolean;
     }> = [];
 
     for (let i = 0; i <= currentMaxIdx; i++) {
@@ -1233,12 +1494,22 @@ export const HistoricalTimelinePage: React.FC<HistoricalTimelinePageProps> = ({
       const radius = (isHovered ? baseRadius + 2.5 : baseRadius) * popScale;
 
       if (isCurrentLeader || isHovered || isNewest) {
+        const holdPulseExtra =
+          isCurrentLeader && recordEndHoldPulse > 0
+            ? Math.sin(recordEndHoldPulse * 0.45) * 2.2
+            : 0;
         ctx.beginPath();
-        ctx.arc(cx, cy, radius + (isCurrentLeader ? 5.5 : 4), 0, Math.PI * 2);
+        ctx.arc(
+          cx,
+          cy,
+          radius + (isCurrentLeader ? 5.5 + holdPulseExtra : 4),
+          0,
+          Math.PI * 2
+        );
         ctx.fillStyle = isCurrentLeader
           ? isDark
-            ? 'rgba(245, 158, 11, 0.25)'
-            : 'rgba(245, 158, 11, 0.22)'
+            ? 'rgba(245, 158, 11, 0.28)'
+            : 'rgba(245, 158, 11, 0.24)'
           : isDark
           ? 'rgba(96, 165, 250, 0.24)'
           : 'rgba(37, 99, 235, 0.18)';
@@ -1264,26 +1535,25 @@ export const HistoricalTimelinePage: React.FC<HistoricalTimelinePageProps> = ({
         : isNewest
         ? 88
         : entry.isRecordBreaker
-        ? 75
+        ? 78
         : entry.model.isHistoricalMilestone
-        ? 50
-        : entry.model.license === 'Open-Weight'
-        ? 32
-        : 22;
+        ? 55
+        : entry.model.releaseDate >= '2026-01'
+        ? 44
+        : 34;
 
-      if (priority >= 30 || visibleMonthsSpan <= 24) {
-        labelCandidates.push({
-          x: cx,
-          y: cy,
-          text: `${entry.model.name} (${entry.score.toFixed(metricConfig.decimals)}${metricConfig.unit === '%' ? '%' : ''})`,
-          priority,
-          color: isCurrentLeader
-            ? isDark
-              ? '#fbbf24'
-              : '#b45309'
-            : textMainColor,
-        });
-      }
+      labelCandidates.push({
+        x: cx,
+        y: cy,
+        text: `${entry.model.name} (${entry.score.toFixed(metricConfig.decimals)}${metricConfig.unit === '%' ? '%' : ''})`,
+        priority,
+        color: isCurrentLeader
+          ? isDark
+            ? '#fbbf24'
+            : '#b45309'
+          : textMainColor,
+        isLeader: isCurrentLeader,
+      });
     }
 
     pointCoordsRef.current = nextCoords;
@@ -1291,6 +1561,14 @@ export const HistoricalTimelinePage: React.FC<HistoricalTimelinePageProps> = ({
     // Non-overlapping labels
     labelCandidates.sort((a, b) => b.priority - a.priority);
     const placedBoxes: Array<{ x: number; y: number; w: number; h: number }> = [];
+    if (recordHudBox) {
+      placedBoxes.push({
+        x: recordHudBox.x - 4,
+        y: recordHudBox.y - 4,
+        w: recordHudBox.w + 8,
+        h: recordHudBox.h + 8,
+      });
+    }
     ctx.font = "600 11px 'DM Sans', sans-serif";
     ctx.textBaseline = 'middle';
 
@@ -1303,6 +1581,14 @@ export const HistoricalTimelinePage: React.FC<HistoricalTimelinePageProps> = ({
             { dx: -tw / 2, dy: -16 },
             { dx: 10, dy: -2 },
             { dx: -tw - 10, dy: -2 },
+          ]
+        : cand.isLeader && cand.x > padLeft + plotW * 0.62
+        ? [
+            { dx: -tw - 14, dy: 0 },
+            { dx: -tw - 14, dy: 14 },
+            { dx: -tw / 2, dy: -16 },
+            { dx: -tw / 2, dy: 16 },
+            { dx: 12, dy: 0 },
           ]
         : [
             { dx: -tw / 2, dy: -16 },
@@ -1318,7 +1604,7 @@ export const HistoricalTimelinePage: React.FC<HistoricalTimelinePageProps> = ({
         );
         const by = cand.y + off.dy - boxH / 2;
 
-        if (by < padTop - 4 || by + boxH > padTop + plotH + pioneerReserve) {
+        if (by < padTop - 10 || by + boxH > padTop + plotH + pioneerReserve) {
           continue;
         }
 
@@ -1332,10 +1618,14 @@ export const HistoricalTimelinePage: React.FC<HistoricalTimelinePageProps> = ({
 
         if (!collides) {
           // Subtle leader connector tick from point to label box
-          ctx.strokeStyle = isDark
+          ctx.strokeStyle = cand.isLeader
+            ? isDark
+              ? 'rgba(251, 191, 36, 0.72)'
+              : 'rgba(217, 119, 6, 0.62)'
+            : isDark
             ? 'rgba(148, 163, 184, 0.32)'
             : 'rgba(100, 116, 139, 0.28)';
-          ctx.lineWidth = 1;
+          ctx.lineWidth = cand.isLeader ? 1.4 : 1;
           ctx.beginPath();
           ctx.moveTo(cand.x, cand.y);
           ctx.lineTo(
@@ -1345,15 +1635,19 @@ export const HistoricalTimelinePage: React.FC<HistoricalTimelinePageProps> = ({
           ctx.stroke();
 
           ctx.fillStyle = isDark
-            ? 'rgba(15, 23, 42, 0.9)'
-            : 'rgba(255, 255, 255, 0.94)';
+            ? 'rgba(15, 23, 42, 0.92)'
+            : 'rgba(255, 255, 255, 0.96)';
           drawRoundedRect(ctx, bx - 4, by, tw + 8, boxH, 4);
           ctx.fill();
 
-          ctx.strokeStyle = isDark
+          ctx.strokeStyle = cand.isLeader
+            ? isDark
+              ? 'rgba(245, 158, 11, 0.75)'
+              : 'rgba(217, 119, 6, 0.65)'
+            : isDark
             ? 'rgba(51, 65, 85, 0.85)'
             : 'rgba(226, 232, 240, 0.95)';
-          ctx.lineWidth = 1;
+          ctx.lineWidth = cand.isLeader ? 1.25 : 1;
           ctx.stroke();
 
           ctx.fillStyle = cand.color;
@@ -1367,6 +1661,126 @@ export const HistoricalTimelinePage: React.FC<HistoricalTimelinePageProps> = ({
     }
 
     ctx.restore(); // end plot clip
+
+    // On-canvas Record Storico Assoluto & Record Open-Weight HUD (visible in live playback, PNG, and exported WebM video)
+    if (recordHudBox) {
+      ctx.save();
+      const { x: hx, y: hy, w: hw, h: hh } = recordHudBox;
+      const unitSuffix =
+        metricConfig.unit === '%' ? '%' : ` ${metricConfig.unit}`;
+
+      ctx.fillStyle = isDark
+        ? 'rgba(15, 23, 42, 0.84)'
+        : 'rgba(255, 255, 255, 0.9)';
+      drawRoundedRect(ctx, hx, hy, hw, hh, 8);
+      ctx.fill();
+
+      ctx.strokeStyle = historicalLeader
+        ? isDark
+          ? 'rgba(245, 158, 11, 0.42)'
+          : 'rgba(217, 119, 6, 0.36)'
+        : isDark
+        ? 'rgba(51, 65, 85, 0.75)'
+        : 'rgba(203, 213, 225, 0.9)';
+      ctx.lineWidth = 1;
+      ctx.stroke();
+
+      // Left gold accent bar
+      ctx.fillStyle = '#f59e0b';
+      drawRoundedRect(ctx, hx + 1, hy + 8, 3, historicalOpenLeader && hh >= 80 ? 38 : hh - 16, 2);
+      ctx.fill();
+
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'top';
+      ctx.font = "700 9.5px 'JetBrains Mono', monospace";
+      ctx.fillStyle = isDark ? '#fbbf24' : '#b45309';
+      ctx.fillText('★ RECORD STORICO ASSOLUTO', hx + 12, hy + 8);
+
+      if (historicalLeader) {
+        const scoreStr = `${historicalLeader.score.toFixed(
+          metricConfig.decimals
+        )}${unitSuffix}`;
+        ctx.font = "700 13px 'JetBrains Mono', monospace";
+        const scoreW = ctx.measureText(scoreStr).width;
+
+        ctx.fillStyle = isDark ? '#fbbf24' : '#b45309';
+        ctx.textAlign = 'right';
+        ctx.fillText(scoreStr, hx + hw - 11, hy + 22);
+
+        // Truncate model name neatly if needed
+        ctx.font = "700 13px 'DM Sans', sans-serif";
+        const maxNameW = Math.max(80, hw - scoreW - 30);
+        let displayName = historicalLeader.model.name;
+        while (
+          displayName.length > 4 &&
+          ctx.measureText(displayName).width > maxNameW
+        ) {
+          displayName = `${displayName.slice(0, -2)}…`;
+        }
+        ctx.fillStyle = isDark ? '#f8fafc' : '#0f172a';
+        ctx.textAlign = 'left';
+        ctx.fillText(displayName, hx + 12, hy + 22);
+
+        const deltaTxt =
+          historicalLeader.recordDelta > 0
+            ? ` · +${historicalLeader.recordDelta.toFixed(metricConfig.decimals)}${
+                metricConfig.unit === '%' ? '%' : ''
+              }`
+            : '';
+        const metaTxt = `${historicalLeader.model.provider} · ${formatShortMonthIt(
+          historicalLeader.ym
+        )}${deltaTxt}`;
+        ctx.font = "500 10px 'JetBrains Mono', monospace";
+        ctx.fillStyle = isDark ? '#94a3b8' : '#475569';
+        ctx.fillText(metaTxt, hx + 12, hy + 39);
+      } else {
+        ctx.font = "600 11.5px 'DM Sans', sans-serif";
+        ctx.fillStyle = isDark ? '#94a3b8' : '#64748b';
+        ctx.fillText('Era Pionieri (2018–2021)', hx + 12, hy + 25);
+        ctx.font = "500 9.5px 'JetBrains Mono', monospace";
+        ctx.fillStyle = isDark ? '#64748b' : '#94a3b8';
+        ctx.fillText('In attesa primi benchmark moderni', hx + 12, hy + 41);
+      }
+
+      if (historicalOpenLeader && hh >= 80) {
+        ctx.strokeStyle = isDark
+          ? 'rgba(51, 65, 85, 0.7)'
+          : 'rgba(226, 232, 240, 0.9)';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(hx + 10, hy + 56);
+        ctx.lineTo(hx + hw - 10, hy + 56);
+        ctx.stroke();
+
+        const openScoreStr = `${historicalOpenLeader.score.toFixed(
+          metricConfig.decimals
+        )}${unitSuffix}`;
+        ctx.font = "700 10.5px 'JetBrains Mono', monospace";
+        const openScoreW = ctx.measureText(openScoreStr).width;
+        ctx.fillStyle = isDark ? '#34d399' : '#059669';
+        ctx.textAlign = 'right';
+        ctx.fillText(openScoreStr, hx + hw - 11, hy + 64);
+
+        ctx.textAlign = 'left';
+        const openPrefix = 'OPEN: ';
+        ctx.font = "700 9.5px 'JetBrains Mono', monospace";
+        const prefixW = ctx.measureText(openPrefix).width;
+        ctx.fillText(openPrefix, hx + 12, hy + 65);
+
+        ctx.font = "600 10.5px 'DM Sans', sans-serif";
+        const maxOpenNameW = Math.max(60, hw - openScoreW - prefixW - 28);
+        let openName = historicalOpenLeader.model.name;
+        while (
+          openName.length > 4 &&
+          ctx.measureText(openName).width > maxOpenNameW
+        ) {
+          openName = `${openName.slice(0, -2)}…`;
+        }
+        ctx.fillStyle = isDark ? '#e2e8f0' : '#1e293b';
+        ctx.fillText(openName, hx + 12 + prefixW, hy + 64);
+      }
+      ctx.restore();
+    }
 
     // Playhead Date Badge above top edge
     if (timelineEntries.length > 1) {
@@ -1413,6 +1827,7 @@ export const HistoricalTimelinePage: React.FC<HistoricalTimelinePageProps> = ({
     showSotaCurve,
     showDensityBars,
     historicalLeader,
+    historicalOpenLeader,
     hoveredPoint,
     hasAnyPioneerCheckpoints,
     zoomRange,
@@ -1422,6 +1837,8 @@ export const HistoricalTimelinePage: React.FC<HistoricalTimelinePageProps> = ({
     monthCounts,
     maxMonthDensity,
     dragSelectPx,
+    yearStatsMap,
+    recordEndHoldPulse,
   ]);
 
   // Pointer hit-testing + Drag-to-Zoom on proportional time axis
@@ -1573,61 +1990,50 @@ export const HistoricalTimelinePage: React.FC<HistoricalTimelinePageProps> = ({
 
   const isZoomed = zoomRange[0] > 0.005 || zoomRange[1] < 0.995;
 
-  // WebM video export
-  const canRecordVideo =
-    typeof window !== 'undefined' &&
-    typeof MediaRecorder !== 'undefined' &&
-    typeof HTMLCanvasElement !== 'undefined' &&
-    typeof HTMLCanvasElement.prototype.captureStream === 'function';
+  // Fast-Start MP4 (H.264) video export with exact duration metadata (fallback to duration-patched WebM)
+  const canRecordVideo = canExportTimelineVideo();
+  const preferredVideoExt = supportsMp4Export() ? 'mp4' : 'webm';
 
-  const handleExportVideo = () => {
+  const handleExportVideo = async () => {
     const canvas = canvasRef.current;
-    if (!canvas || !canRecordVideo || timelineEntries.length < 2) return;
+    if (!canvas || !canRecordVideo || timelineEntries.length < 2 || isRecordingWebm) {
+      return;
+    }
 
     try {
-      const stream = canvas.captureStream(30);
-      const mimeType = MediaRecorder.isTypeSupported('video/webm;codecs=vp9')
-        ? 'video/webm;codecs=vp9'
-        : 'video/webm';
-      const recorder = new MediaRecorder(stream, {
-        mimeType,
-        videoBitsPerSecond: 4_500_000,
-      });
-      const chunks: BlobPart[] = [];
-
-      recorder.ondataavailable = (ev) => {
-        if (ev.data && ev.data.size > 0) chunks.push(ev.data);
-      };
-
-      recorder.onstop = () => {
-        setIsRecordingWebm(false);
-        stream.getTracks().forEach((t) => t.stop());
-        if (chunks.length > 0) {
-          const blob = new Blob(chunks, { type: 'video/webm' });
-          const url = URL.createObjectURL(blob);
-          const a = document.createElement('a');
-          a.href = url;
-          a.download = `ai-benchmark-timeline-${selectedMetric}.webm`;
-          document.body.appendChild(a);
-          a.click();
-          document.body.removeChild(a);
-          URL.revokeObjectURL(url);
-          setRecordingStatus('Video .webm esportato con successo.');
-        } else {
-          setRecordingStatus('Registrazione completata senza frame.');
-        }
-        window.setTimeout(() => setRecordingStatus(null), 4000);
-      };
-
-      mediaRecorderRef.current = recorder;
       setHoveredPoint(null);
-      setRecordingStatus('Registrazione animazione video in corso...');
-      setIsRecordingWebm(true);
+      setIsPlaying(false);
       setProgress(0);
+      setIsRecordingWebm(true);
+      setRecordingStatus(
+        preferredVideoExt === 'mp4'
+          ? 'Preparazione video MP4 (H.264) per social...'
+          : 'Preparazione registrazione video...'
+      );
+
+      // Wait two frames so the canvas paints progress=0 cleanly before encoding frame 0
+      await new Promise<void>((resolve) =>
+        requestAnimationFrame(() => requestAnimationFrame(() => resolve()))
+      );
+
+      const recorder = await startCanvasVideoRecording(
+        canvas,
+        isDark ? '#0f172a' : '#ffffff'
+      );
+      videoRecorderRef.current = recorder;
+      setRecordingStatus(
+        recorder.format === 'mp4'
+          ? 'Registrazione MP4 (H.264) in corso...'
+          : 'Registrazione WebM con durata certificata in corso...'
+      );
       setIsPlaying(true);
-      recorder.start(200);
     } catch {
+      if (videoRecorderRef.current) {
+        videoRecorderRef.current.abort();
+        videoRecorderRef.current = null;
+      }
       setIsRecordingWebm(false);
+      setIsPlaying(false);
       setRecordingStatus('Esportazione video non supportata da questo browser.');
       window.setTimeout(() => setRecordingStatus(null), 4000);
     }
@@ -1721,6 +2127,33 @@ export const HistoricalTimelinePage: React.FC<HistoricalTimelinePageProps> = ({
               </select>
             </div>
 
+            <div className="flex items-center gap-1.5">
+              <label
+                htmlFor="timeline-provider-select"
+                className="text-xs font-medium text-slate-600 dark:text-slate-300"
+              >
+                Provider:
+              </label>
+              <select
+                id="timeline-provider-select"
+                value={providerScope}
+                onChange={(e) => {
+                  setProviderScope(e.target.value);
+                  setZoomRange([0, 1]);
+                  setProgress(0);
+                  setIsPlaying(true);
+                }}
+                className="px-2.5 py-1.5 text-xs font-medium rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-blue-500 cursor-pointer"
+              >
+                <option value="all">Tutti ({timelineProviders.length})</option>
+                {timelineProviders.map((prov) => (
+                  <option key={prov} value={prov}>
+                    {prov}
+                  </option>
+                ))}
+              </select>
+            </div>
+
             <div className="inline-flex items-center gap-1 p-1 bg-slate-100 dark:bg-slate-800 rounded-lg">
               {(['all', 'Proprietario', 'Open-Weight'] as const).map((lic) => (
                 <button
@@ -1809,9 +2242,27 @@ export const HistoricalTimelinePage: React.FC<HistoricalTimelinePageProps> = ({
               <p className="text-sm sm:text-base font-bold font-mono tabular-nums text-slate-900 dark:text-slate-100 mt-0.5 truncate">
                 {monthIndexToFullIt(playheadMonthIdx)}
               </p>
-              <span className="font-mono tabular-nums text-slate-500 dark:text-slate-400">
-                {revealedEntries.length} / {timelineEntries.length} modelli
-              </span>
+              {(() => {
+                const curYr = Math.floor(playheadMonthIdx / 12);
+                const st = yearStatsMap.get(curYr);
+                const unitTxt =
+                  metricConfig.unit === '%' ? '%' : ` ${metricConfig.unit}`;
+                return (
+                  <span className="font-mono tabular-nums text-slate-500 dark:text-slate-400 block truncate">
+                    {st
+                      ? `${curYr}: ${st.displayCount} ril.${
+                          st.avgScore !== null && st.maxScore !== null
+                            ? ` · Med ${st.avgScore.toFixed(
+                                metricConfig.decimals
+                              )}${unitTxt} · Max ${st.maxScore.toFixed(
+                                metricConfig.decimals
+                              )}${unitTxt}`
+                            : ''
+                        }`
+                      : `${revealedEntries.length} / ${timelineEntries.length} modelli`}
+                  </span>
+                );
+              })()}
             </div>
 
             <div className="min-w-0">
@@ -1828,11 +2279,18 @@ export const HistoricalTimelinePage: React.FC<HistoricalTimelinePageProps> = ({
                   >
                     {historicalLeader.model.name}
                   </button>
-                  <span className="font-mono tabular-nums font-semibold text-blue-600 dark:text-blue-400">
+                  <span className="font-mono tabular-nums font-semibold text-amber-600 dark:text-amber-400 block truncate">
                     {historicalLeader.score.toFixed(metricConfig.decimals)}
                     {metricConfig.unit === '%' ? '%' : ` ${metricConfig.unit}`}
                     {' · '}
                     {historicalLeader.model.provider}
+                    {' · '}
+                    {formatShortMonthIt(historicalLeader.ym)}
+                    {historicalLeader.recordDelta > 0
+                      ? ` (+${historicalLeader.recordDelta.toFixed(
+                          metricConfig.decimals
+                        )}${metricConfig.unit === '%' ? '%' : ''})`
+                      : ''}
                   </span>
                 </>
               ) : (
@@ -1858,9 +2316,11 @@ export const HistoricalTimelinePage: React.FC<HistoricalTimelinePageProps> = ({
                   >
                     {historicalOpenLeader.model.name}
                   </button>
-                  <span className="font-mono tabular-nums font-semibold text-emerald-600 dark:text-emerald-400">
+                  <span className="font-mono tabular-nums font-semibold text-emerald-600 dark:text-emerald-400 block truncate">
                     {historicalOpenLeader.score.toFixed(metricConfig.decimals)}
                     {metricConfig.unit === '%' ? '%' : ` ${metricConfig.unit}`}
+                    {' · '}
+                    {formatShortMonthIt(historicalOpenLeader.ym)}
                   </span>
                 </>
               ) : (
@@ -2262,7 +2722,7 @@ export const HistoricalTimelinePage: React.FC<HistoricalTimelinePageProps> = ({
                     <span>
                       {isRecordingWebm
                         ? 'Registrazione Video...'
-                        : 'Esporta Video (.webm)'}
+                        : `Esporta Video (.${preferredVideoExt})`}
                     </span>
                   </button>
                 )}

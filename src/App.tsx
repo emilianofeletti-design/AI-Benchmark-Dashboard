@@ -343,8 +343,19 @@ export default function App() {
         }
       }
 
-      const contextK = Math.round(model.contextWindow / 1000);
-      if (contextK < preferences.minContextK) {
+      // Normalize decimal vs binary context window reporting (e.g. Anthropic's 1,000,000 tokens = 1024k "1.0M tok" slider step)
+      const rawContextK = Math.round(model.contextWindow / 1000);
+      const effectiveContextK =
+        rawContextK >= 1000 && rawContextK < 1024
+          ? 1024
+          : rawContextK >= 500 && rawContextK < 512
+          ? 512
+          : rawContextK >= 250 && rawContextK < 256
+          ? 256
+          : rawContextK >= 125 && rawContextK < 128
+          ? 128
+          : rawContextK;
+      if (effectiveContextK < preferences.minContextK) {
         return false;
       }
 
@@ -622,7 +633,7 @@ export default function App() {
               </span>
             </div>
             <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 mt-0.5 truncate">
-              GPT-6.2 Astra &amp; Sol, Claude Fable 5.2, Opus 5.5, Gemini 4 Carbon &amp; Neon, GLM 5.4, Qwen4 Max, DeepSeek V4.1 — sync live da OpenRouter ({allModels.length} modelli), ALL-Bench e Hugging Face.
+              Claude Opus 5.6, Fable 5.2 &amp; Sonnet 5.6, GPT-6.3 Astra, Gemini 4 Neon &amp; Helium, Kimi K3.2, GLM 5.4, Qwen4 Max, DeepSeek V4.1 — sync live da OpenRouter ({allModels.length} modelli), Artificial Analysis, ALL-Bench e Hugging Face.
             </p>
           </div>
 
