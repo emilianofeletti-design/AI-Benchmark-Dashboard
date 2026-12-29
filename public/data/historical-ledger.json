@@ -1,10 +1,10 @@
 {
   "schemaVersion": "1.1.0",
-  "lastUpdatedIso": "2026-12-26T22:08:52.195Z",
-  "revisionCount": 1,
+  "lastUpdatedIso": "2026-12-29T14:28:29.647Z",
+  "revisionCount": 2,
   "totalModels": 365,
   "benchmarkedModels": 140,
-  "aaSyncedCount": 43,
+  "aaSyncedCount": 42,
   "models": [
     {
       "id": "claude-opus-5-6",
@@ -30,7 +30,7 @@
       "aaIntelligenceIndex": 65.2,
       "hasVerifiedBenchmarks": true,
       "liveApiSynced": true,
-      "autoSyncedAt": "2026-12-26T22:08:52.195Z"
+      "autoSyncedAt": "2026-12-29T14:28:29.647Z"
     },
     {
       "id": "claude-fable-5-2",
@@ -56,7 +56,7 @@
       "aaIntelligenceIndex": 61.9,
       "hasVerifiedBenchmarks": true,
       "liveApiSynced": true,
-      "autoSyncedAt": "2026-12-26T22:08:52.195Z"
+      "autoSyncedAt": "2026-12-29T14:28:29.647Z"
     },
     {
       "id": "gpt-6-3-astra",
@@ -82,7 +82,7 @@
       "aaIntelligenceIndex": 61.5,
       "hasVerifiedBenchmarks": true,
       "liveApiSynced": true,
-      "autoSyncedAt": "2026-12-26T22:08:52.195Z"
+      "autoSyncedAt": "2026-12-29T14:28:29.647Z"
     },
     {
       "id": "gpt-6-2-astra",
@@ -132,7 +132,7 @@
       "aaIntelligenceIndex": 59.4,
       "hasVerifiedBenchmarks": true,
       "liveApiSynced": true,
-      "autoSyncedAt": "2026-12-26T22:08:52.195Z"
+      "autoSyncedAt": "2026-12-29T14:28:29.647Z"
     },
     {
       "id": "claude-sonnet-5-6",
@@ -158,7 +158,7 @@
       "aaIntelligenceIndex": 59.3,
       "hasVerifiedBenchmarks": true,
       "liveApiSynced": true,
-      "autoSyncedAt": "2026-12-26T22:08:52.195Z"
+      "autoSyncedAt": "2026-12-29T14:28:29.647Z"
     },
     {
       "id": "gemini-4-carbon",
@@ -184,7 +184,7 @@
       "aaIntelligenceIndex": 55.3,
       "hasVerifiedBenchmarks": true,
       "liveApiSynced": true,
-      "autoSyncedAt": "2026-12-26T22:08:52.195Z"
+      "autoSyncedAt": "2026-12-29T14:28:29.647Z"
     },
     {
       "id": "gemini-helium",
@@ -210,7 +210,7 @@
       "aaIntelligenceIndex": 55.3,
       "hasVerifiedBenchmarks": true,
       "liveApiSynced": true,
-      "autoSyncedAt": "2026-12-26T22:08:52.195Z"
+      "autoSyncedAt": "2026-12-29T14:28:29.647Z"
     },
     {
       "id": "claude-opus-5-5",
@@ -260,7 +260,7 @@
       "hasVerifiedBenchmarks": true,
       "liveApiSynced": true,
       "aaIntelligenceIndex": 53.8,
-      "autoSyncedAt": "2026-12-26T22:08:52.195Z"
+      "autoSyncedAt": "2026-12-29T14:28:29.647Z"
     },
     {
       "id": "gpt-6-astra",
@@ -358,7 +358,7 @@
       "hasVerifiedBenchmarks": true,
       "liveApiSynced": true,
       "aaIntelligenceIndex": 50.9,
-      "autoSyncedAt": "2026-12-26T22:08:52.195Z"
+      "autoSyncedAt": "2026-12-29T14:28:29.647Z"
     },
     {
       "id": "claude-opus-5",
@@ -408,7 +408,7 @@
       "hasVerifiedBenchmarks": true,
       "liveApiSynced": true,
       "aaIntelligenceIndex": 47.1,
-      "autoSyncedAt": "2026-12-26T22:08:52.195Z"
+      "autoSyncedAt": "2026-12-29T14:28:29.647Z"
     },
     {
       "id": "gemini-4-argon",
@@ -506,7 +506,7 @@
       "hasVerifiedBenchmarks": true,
       "liveApiSynced": true,
       "aaIntelligenceIndex": 43.4,
-      "autoSyncedAt": "2026-12-26T22:08:52.195Z"
+      "autoSyncedAt": "2026-12-29T14:28:29.647Z"
     },
     {
       "id": "kimi-k3-1-pro",
@@ -532,7 +532,7 @@
       "hasVerifiedBenchmarks": true,
       "liveApiSynced": true,
       "aaIntelligenceIndex": 43.2,
-      "autoSyncedAt": "2026-12-26T22:08:52.195Z"
+      "autoSyncedAt": "2026-12-29T14:28:29.647Z"
     },
     {
       "id": "muse-wonder",
@@ -558,7 +558,7 @@
       "hasVerifiedBenchmarks": true,
       "liveApiSynced": true,
       "aaIntelligenceIndex": 40.3,
-      "autoSyncedAt": "2026-12-26T22:08:52.195Z"
+      "autoSyncedAt": "2026-12-29T14:28:29.647Z"
     },
     {
       "id": "qwen-4-max",
@@ -585,7 +585,7 @@
       "hasVerifiedBenchmarks": true,
       "liveApiSynced": true,
       "aaIntelligenceIndex": 39.4,
-      "autoSyncedAt": "2026-12-26T22:08:52.195Z"
+      "autoSyncedAt": "2026-12-29T14:28:29.647Z"
     },
     {
       "id": "glm-5-4",
@@ -611,7 +611,7 @@
       "hasVerifiedBenchmarks": true,
       "liveApiSynced": true,
       "aaIntelligenceIndex": 37.2,
-      "autoSyncedAt": "2026-12-26T22:08:52.195Z"
+      "autoSyncedAt": "2026-12-29T14:28:29.647Z"
     },
     {
       "id": "claude-opus-4-8",
@@ -710,7 +710,7 @@
       "hasVerifiedBenchmarks": true,
       "liveApiSynced": true,
       "aaIntelligenceIndex": 35.1,
-      "autoSyncedAt": "2026-12-26T22:08:52.195Z"
+      "autoSyncedAt": "2026-12-29T14:28:29.647Z"
     },
     {
       "id": "claude-haiku-5-5",
@@ -736,7 +736,7 @@
       "hasVerifiedBenchmarks": true,
       "liveApiSynced": true,
       "aaIntelligenceIndex": 34.2,
-      "autoSyncedAt": "2026-12-26T22:08:52.195Z"
+      "autoSyncedAt": "2026-12-29T14:28:29.647Z"
     },
     {
       "id": "claude-sonnet-5",
@@ -786,7 +786,7 @@
       "hasVerifiedBenchmarks": true,
       "liveApiSynced": true,
       "aaIntelligenceIndex": 34.4,
-      "autoSyncedAt": "2026-12-26T22:08:52.195Z"
+      "autoSyncedAt": "2026-12-29T14:28:29.647Z"
     },
     {
       "id": "deepseek-v4-1-flash",
@@ -885,7 +885,7 @@
       "hasVerifiedBenchmarks": true,
       "liveApiSynced": true,
       "aaIntelligenceIndex": 24.4,
-      "autoSyncedAt": "2026-12-26T22:08:52.195Z"
+      "autoSyncedAt": "2026-12-29T14:28:29.647Z"
     },
     {
       "id": "claude-opus-4-5",
@@ -2599,7 +2599,7 @@
       "liveApiSynced": true,
       "hasVerifiedBenchmarks": true,
       "aaIntelligenceIndex": 43.7,
-      "autoSyncedAt": "2026-12-26T22:08:52.195Z"
+      "autoSyncedAt": "2026-12-29T14:28:29.647Z"
     },
     {
       "id": "or-tencent-hy4-1-flash",
@@ -2673,7 +2673,7 @@
       "liveApiSynced": true,
       "hasVerifiedBenchmarks": true,
       "aaIntelligenceIndex": 37.5,
-      "autoSyncedAt": "2026-12-26T22:08:52.195Z"
+      "autoSyncedAt": "2026-12-29T14:28:29.647Z"
     },
     {
       "id": "or-prime-intellect-intellect-4",
@@ -2711,8 +2711,8 @@
       "costInputPer1M": 0.3,
       "costOutputPer1M": 1.2,
       "costPer1M": 0.52,
-      "throughput": 110,
-      "ttftMs": 2146,
+      "throughput": 196,
+      "ttftMs": 1251,
       "mmluPro": 85.7,
       "gpqaDiamond": 86.7,
       "sweBench": 80.1,
@@ -2723,7 +2723,7 @@
       "liveApiSynced": true,
       "hasVerifiedBenchmarks": true,
       "aaIntelligenceIndex": 31,
-      "autoSyncedAt": "2026-12-26T22:08:52.195Z"
+      "autoSyncedAt": "2026-12-29T14:28:29.647Z"
     },
     {
       "id": "or-mistralai-mistral-5-flash",
@@ -2737,8 +2737,8 @@
       "costInputPer1M": 0.084,
       "costOutputPer1M": 0.24,
       "costPer1M": 0.12,
-      "throughput": 154,
-      "ttftMs": 1548,
+      "throughput": 165,
+      "ttftMs": 1190,
       "mmluPro": 87.1,
       "gpqaDiamond": 88.3,
       "sweBench": 82.9,
@@ -2749,7 +2749,7 @@
       "liveApiSynced": true,
       "hasVerifiedBenchmarks": true,
       "aaIntelligenceIndex": 36.7,
-      "autoSyncedAt": "2026-12-26T22:08:52.195Z"
+      "autoSyncedAt": "2026-12-29T14:28:29.647Z"
     },
     {
       "id": "or-mistralai-mistral-5-nano",
@@ -2775,7 +2775,7 @@
       "liveApiSynced": true,
       "hasVerifiedBenchmarks": true,
       "aaIntelligenceIndex": 33.5,
-      "autoSyncedAt": "2026-12-26T22:08:52.195Z"
+      "autoSyncedAt": "2026-12-29T14:28:29.647Z"
     },
     {
       "id": "or-nex-agi-nex-ic",
@@ -2882,11 +2882,11 @@
       "releaseDate": "2026-12",
       "parameters": "OpenRouter Live",
       "contextWindow": 1048576,
-      "costInputPer1M": 0.02,
-      "costOutputPer1M": 0.1,
-      "costPer1M": 0.04,
-      "throughput": 213,
-      "ttftMs": 858,
+      "costInputPer1M": 0.015,
+      "costOutputPer1M": 0.06,
+      "costPer1M": 0.03,
+      "throughput": 215,
+      "ttftMs": 806,
       "mmluPro": 87.8,
       "gpqaDiamond": 89.1,
       "sweBench": 85,
@@ -2897,7 +2897,7 @@
       "liveApiSynced": true,
       "hasVerifiedBenchmarks": true,
       "aaIntelligenceIndex": 39.6,
-      "autoSyncedAt": "2026-12-26T22:08:52.195Z"
+      "autoSyncedAt": "2026-12-29T14:28:29.647Z"
     },
     {
       "id": "or-google-gemini-nano-banana-3",
@@ -2935,8 +2935,8 @@
       "costInputPer1M": 0.07,
       "costOutputPer1M": 0.35,
       "costPer1M": 0.14,
-      "throughput": 281,
-      "ttftMs": 13841,
+      "throughput": 294,
+      "ttftMs": 12639,
       "mmluPro": 87.2,
       "gpqaDiamond": 88.5,
       "sweBench": 84.2,
@@ -2947,7 +2947,7 @@
       "liveApiSynced": true,
       "hasVerifiedBenchmarks": true,
       "aaIntelligenceIndex": 37.4,
-      "autoSyncedAt": "2026-12-26T22:08:52.195Z"
+      "autoSyncedAt": "2026-12-29T14:28:29.647Z"
     },
     {
       "id": "or-qwen-qwen4-35b-a3b",
@@ -2962,7 +2962,7 @@
       "costOutputPer1M": 0.15,
       "costPer1M": 0.05,
       "throughput": 94,
-      "ttftMs": 2670,
+      "ttftMs": 2657,
       "mmluPro": 84,
       "gpqaDiamond": 84.8,
       "sweBench": 76.5,
@@ -2973,7 +2973,7 @@
       "liveApiSynced": true,
       "hasVerifiedBenchmarks": true,
       "aaIntelligenceIndex": 24,
-      "autoSyncedAt": "2026-12-26T22:08:52.195Z"
+      "autoSyncedAt": "2026-12-29T14:28:29.647Z"
     },
     {
       "id": "or-stepfun-step-5",
@@ -2999,7 +2999,7 @@
       "liveApiSynced": true,
       "hasVerifiedBenchmarks": true,
       "aaIntelligenceIndex": 36.6,
-      "autoSyncedAt": "2026-12-26T22:08:52.195Z"
+      "autoSyncedAt": "2026-12-29T14:28:29.647Z"
     },
     {
       "id": "or-inclusionai-lingsante-3-1-air-vl",
@@ -3061,8 +3061,8 @@
       "costInputPer1M": 0.03,
       "costOutputPer1M": 0.12,
       "costPer1M": 0.05,
-      "throughput": 248,
-      "ttftMs": 1796,
+      "throughput": 296,
+      "ttftMs": 1787,
       "mmluPro": 83.7,
       "gpqaDiamond": 84.5,
       "sweBench": 75.7,
@@ -3073,7 +3073,7 @@
       "liveApiSynced": true,
       "hasVerifiedBenchmarks": true,
       "aaIntelligenceIndex": 22.8,
-      "autoSyncedAt": "2026-12-26T22:08:52.195Z"
+      "autoSyncedAt": "2026-12-29T14:28:29.647Z"
     },
     {
       "id": "or-upstage-solar-pro-4-contributor",
@@ -3147,7 +3147,7 @@
       "liveApiSynced": true,
       "hasVerifiedBenchmarks": true,
       "aaIntelligenceIndex": 19,
-      "autoSyncedAt": "2026-12-26T22:08:52.195Z"
+      "autoSyncedAt": "2026-12-29T14:28:29.647Z"
     },
     {
       "id": "or-radixark-daisyrose-27b",
@@ -3269,7 +3269,7 @@
       "liveApiSynced": true,
       "hasVerifiedBenchmarks": true,
       "aaIntelligenceIndex": 22.3,
-      "autoSyncedAt": "2026-12-26T22:08:52.195Z"
+      "autoSyncedAt": "2026-12-29T14:28:29.647Z"
     },
     {
       "id": "or-inclusionai-ling-3-2-flash",
@@ -3294,8 +3294,7 @@
       "arenaElo": 1471,
       "liveApiSynced": true,
       "hasVerifiedBenchmarks": true,
-      "aaIntelligenceIndex": 29.5,
-      "autoSyncedAt": "2026-12-26T22:08:52.195Z"
+      "aaIntelligenceIndex": 29.5
     },
     {
       "id": "or-baidu-ernie-5-5-flash-preview",
@@ -3321,7 +3320,7 @@
       "liveApiSynced": true,
       "hasVerifiedBenchmarks": true,
       "aaIntelligenceIndex": 28.9,
-      "autoSyncedAt": "2026-12-26T22:08:52.195Z"
+      "autoSyncedAt": "2026-12-29T14:28:29.647Z"
     },
     {
       "id": "or-baidu-ernie-light-dt-1-0-intl",
@@ -3356,11 +3355,11 @@
       "releaseDate": "2026-11",
       "parameters": "OpenRouter Live",
       "contextWindow": 1048576,
-      "costInputPer1M": 0.15,
-      "costOutputPer1M": 0.5,
-      "costPer1M": 0.24,
-      "throughput": 130,
-      "ttftMs": 737,
+      "costInputPer1M": 0.19,
+      "costOutputPer1M": 1.5,
+      "costPer1M": 0.52,
+      "throughput": 127,
+      "ttftMs": 830,
       "mmluPro": 85.4,
       "gpqaDiamond": 85.9,
       "sweBench": 77.7,
@@ -3371,7 +3370,7 @@
       "liveApiSynced": true,
       "hasVerifiedBenchmarks": true,
       "aaIntelligenceIndex": 27.9,
-      "autoSyncedAt": "2026-12-26T22:08:52.195Z"
+      "autoSyncedAt": "2026-12-29T14:28:29.647Z"
     },
     {
       "id": "or-meta-muse-ember",
@@ -3565,7 +3564,7 @@
       "liveApiSynced": true,
       "hasVerifiedBenchmarks": true,
       "aaIntelligenceIndex": 32.2,
-      "autoSyncedAt": "2026-12-26T22:08:52.195Z"
+      "autoSyncedAt": "2026-12-29T14:28:29.647Z"
     },
     {
       "id": "or-motif-technologies-motif-3",
@@ -3744,9 +3743,9 @@
       "releaseDate": "2026-10",
       "parameters": "OpenRouter Live",
       "contextWindow": 1048576,
-      "costInputPer1M": 0.075,
-      "costOutputPer1M": 0.3,
-      "costPer1M": 0.13,
+      "costInputPer1M": 0.15,
+      "costOutputPer1M": 0.6,
+      "costPer1M": 0.26,
       "throughput": null,
       "ttftMs": null,
       "mmluPro": null,
@@ -3867,8 +3866,8 @@
       "costInputPer1M": 0.15,
       "costOutputPer1M": 0.47,
       "costPer1M": 0.23,
-      "throughput": 345,
-      "ttftMs": 688,
+      "throughput": 355,
+      "ttftMs": 667,
       "mmluPro": 81.4,
       "gpqaDiamond": 81.7,
       "sweBench": 71.6,
@@ -3879,7 +3878,7 @@
       "liveApiSynced": true,
       "hasVerifiedBenchmarks": true,
       "aaIntelligenceIndex": 12.5,
-      "autoSyncedAt": "2026-12-26T22:08:52.195Z"
+      "autoSyncedAt": "2026-12-29T14:28:29.647Z"
     },
     {
       "id": "or-liquid-lfm-2-5-24b-a2b",
@@ -3986,9 +3985,9 @@
       "releaseDate": "2026-10",
       "parameters": "OpenRouter Live",
       "contextWindow": 1048576,
-      "costInputPer1M": 0.075,
-      "costOutputPer1M": 0.225,
-      "costPer1M": 0.11,
+      "costInputPer1M": 0.4,
+      "costOutputPer1M": 1.2,
+      "costPer1M": 0.6,
       "throughput": null,
       "ttftMs": null,
       "mmluPro": null,
@@ -4217,7 +4216,7 @@
       "liveApiSynced": true,
       "hasVerifiedBenchmarks": true,
       "aaIntelligenceIndex": 5.9,
-      "autoSyncedAt": "2026-12-26T22:08:52.195Z"
+      "autoSyncedAt": "2026-12-29T14:28:29.647Z"
     },
     {
       "id": "or-openai-gpt-6-luna-pro",
@@ -4255,8 +4254,8 @@
       "costInputPer1M": 0.1,
       "costOutputPer1M": 0.5,
       "costPer1M": 0.2,
-      "throughput": 137,
-      "ttftMs": 50455,
+      "throughput": 139,
+      "ttftMs": 58811,
       "mmluPro": 84.3,
       "gpqaDiamond": 84.9,
       "sweBench": 76.3,
@@ -4267,7 +4266,7 @@
       "liveApiSynced": true,
       "hasVerifiedBenchmarks": true,
       "aaIntelligenceIndex": 24.4,
-      "autoSyncedAt": "2026-12-26T22:08:52.195Z"
+      "autoSyncedAt": "2026-12-29T14:28:29.647Z"
     },
     {
       "id": "or-openai-gpt-6-sol-pro",
@@ -4413,7 +4412,7 @@
       "liveApiSynced": true,
       "hasVerifiedBenchmarks": true,
       "aaIntelligenceIndex": 27.5,
-      "autoSyncedAt": "2026-12-26T22:08:52.195Z"
+      "autoSyncedAt": "2026-12-29T14:28:29.647Z"
     },
     {
       "id": "or-qwen-qwen3-8-omni-flash",
@@ -4751,7 +4750,7 @@
       "liveApiSynced": true,
       "hasVerifiedBenchmarks": true,
       "aaIntelligenceIndex": 25.9,
-      "autoSyncedAt": "2026-12-26T22:08:52.195Z"
+      "autoSyncedAt": "2026-12-29T14:28:29.647Z"
     },
     {
       "id": "or-deepseek-deepseek-v4-flash-vision-exp",
@@ -5026,9 +5025,9 @@
       "releaseDate": "2026-08",
       "parameters": "OpenRouter Live",
       "contextWindow": 262144,
-      "costInputPer1M": 0.025,
-      "costOutputPer1M": 0.1,
-      "costPer1M": 0.04,
+      "costInputPer1M": 0.05,
+      "costOutputPer1M": 0.16,
+      "costPer1M": 0.08,
       "throughput": null,
       "ttftMs": null,
       "mmluPro": null,
@@ -6178,9 +6177,9 @@
       "releaseDate": "2026-04",
       "parameters": "OpenRouter Live",
       "contextWindow": 204800,
-      "costInputPer1M": 0.966,
-      "costOutputPer1M": 3.036,
-      "costPer1M": 1.48,
+      "costInputPer1M": 1.95,
+      "costOutputPer1M": 6.2,
+      "costPer1M": 3.01,
       "throughput": null,
       "ttftMs": null,
       "mmluPro": null,
@@ -6202,9 +6201,9 @@
       "releaseDate": "2026-04",
       "parameters": "OpenRouter Live",
       "contextWindow": 262144,
-      "costInputPer1M": 0.056,
-      "costOutputPer1M": 0.169,
-      "costPer1M": 0.08,
+      "costInputPer1M": 0.075,
+      "costOutputPer1M": 0.225,
+      "costPer1M": 0.11,
       "throughput": null,
       "ttftMs": null,
       "mmluPro": null,
@@ -6226,9 +6225,9 @@
       "releaseDate": "2026-04",
       "parameters": "OpenRouter Live",
       "contextWindow": 262144,
-      "costInputPer1M": 0.069,
-      "costOutputPer1M": 0.116,
-      "costPer1M": 0.08,
+      "costInputPer1M": 0.083,
+      "costOutputPer1M": 0.139,
+      "costPer1M": 0.1,
       "throughput": null,
       "ttftMs": null,
       "mmluPro": null,
@@ -7498,9 +7497,9 @@
       "releaseDate": "2025-07",
       "parameters": "OpenRouter Live",
       "contextWindow": 262144,
-      "costInputPer1M": 0.15,
-      "costOutputPer1M": 0.6,
-      "costPer1M": 0.26,
+      "costInputPer1M": 0.07,
+      "costOutputPer1M": 0.28,
+      "costPer1M": 0.12,
       "throughput": null,
       "ttftMs": null,
       "mmluPro": null,
@@ -7642,9 +7641,9 @@
       "releaseDate": "2025-07",
       "parameters": "OpenRouter Live",
       "contextWindow": 262144,
-      "costInputPer1M": 0.14,
-      "costOutputPer1M": 0.8,
-      "costPer1M": 0.31,
+      "costInputPer1M": 0.09,
+      "costOutputPer1M": 0.55,
+      "costPer1M": 0.21,
       "throughput": null,
       "ttftMs": null,
       "mmluPro": null,
@@ -7741,30 +7740,6 @@
       "costInputPer1M": 0.075,
       "costOutputPer1M": 0.2,
       "costPer1M": 0.11,
-      "throughput": null,
-      "ttftMs": null,
-      "mmluPro": null,
-      "gpqaDiamond": null,
-      "sweBench": null,
-      "liveCodeBench": null,
-      "math500": null,
-      "humanEval": null,
-      "arenaElo": null,
-      "liveApiSynced": true,
-      "hasVerifiedBenchmarks": false
-    },
-    {
-      "id": "or-google-gemini-2-5-pro-preview",
-      "openRouterId": "google/gemini-2.5-pro-preview",
-      "name": "Gemini 2.5 Pro Preview 06-05",
-      "provider": "Google",
-      "license": "Proprietario",
-      "releaseDate": "2025-06",
-      "parameters": "OpenRouter Live",
-      "contextWindow": 1048576,
-      "costInputPer1M": 1.25,
-      "costOutputPer1M": 10,
-      "costPer1M": 3.44,
       "throughput": null,
       "ttftMs": null,
       "mmluPro": null,
@@ -8099,8 +8074,8 @@
       "parameters": "OpenRouter Live",
       "contextWindow": 131072,
       "costInputPer1M": 0.08,
-      "costOutputPer1M": 0.16,
-      "costPer1M": 0.1,
+      "costOutputPer1M": 0.45,
+      "costPer1M": 0.17,
       "throughput": null,
       "ttftMs": null,
       "mmluPro": null,
@@ -8841,11 +8816,11 @@
       "releaseDate": "2026-12",
       "parameters": "Open-Weight Verified",
       "contextWindow": 1048576,
-      "costInputPer1M": 0.4,
-      "costOutputPer1M": 1.2,
-      "costPer1M": 0.6,
-      "throughput": null,
-      "ttftMs": null,
+      "costInputPer1M": 0.35,
+      "costOutputPer1M": 1.4,
+      "costPer1M": 0.61,
+      "throughput": 188,
+      "ttftMs": 2362,
       "mmluPro": 88.1,
       "gpqaDiamond": 89.5,
       "sweBench": 86.2,
@@ -8854,7 +8829,7 @@
       "humanEval": 94.4,
       "arenaElo": 1496,
       "aaIntelligenceIndex": 41.1,
-      "autoSyncedAt": "2026-12-26T22:08:52.195Z",
+      "autoSyncedAt": "2026-12-29T14:28:29.647Z",
       "liveApiSynced": true,
       "hasVerifiedBenchmarks": true
     },
@@ -8866,11 +8841,11 @@
       "releaseDate": "2026-10",
       "parameters": "Open-Weight Verified",
       "contextWindow": 1048576,
-      "costInputPer1M": 0.35,
+      "costInputPer1M": 0.33,
       "costOutputPer1M": 1.1,
-      "costPer1M": 0.54,
-      "throughput": 361,
-      "ttftMs": 768,
+      "costPer1M": 0.52,
+      "throughput": 373,
+      "ttftMs": 754,
       "mmluPro": 82.1,
       "gpqaDiamond": 82.5,
       "sweBench": 72.7,
@@ -8879,7 +8854,7 @@
       "humanEval": 88.6,
       "arenaElo": 1439,
       "aaIntelligenceIndex": 15.4,
-      "autoSyncedAt": "2026-12-26T22:08:52.195Z",
+      "autoSyncedAt": "2026-12-29T14:28:29.647Z",
       "liveApiSynced": true,
       "hasVerifiedBenchmarks": true
     },
@@ -8904,9 +8879,33 @@
       "humanEval": 86.5,
       "arenaElo": 1414,
       "aaIntelligenceIndex": 3.3,
-      "autoSyncedAt": "2026-12-26T22:08:52.195Z",
+      "autoSyncedAt": "2026-12-29T14:28:29.647Z",
       "liveApiSynced": true,
       "hasVerifiedBenchmarks": true
+    },
+    {
+      "id": "or-google-gemini-2-5-pro-preview",
+      "openRouterId": "google/gemini-2.5-pro-preview",
+      "name": "Gemini 2.5 Pro Preview 06-05",
+      "provider": "Google",
+      "license": "Proprietario",
+      "releaseDate": "2025-06",
+      "parameters": "OpenRouter Live",
+      "contextWindow": 1048576,
+      "costInputPer1M": 1.25,
+      "costOutputPer1M": 10,
+      "costPer1M": 3.44,
+      "throughput": null,
+      "ttftMs": null,
+      "mmluPro": null,
+      "gpqaDiamond": null,
+      "sweBench": null,
+      "liveCodeBench": null,
+      "math500": null,
+      "humanEval": null,
+      "arenaElo": null,
+      "liveApiSynced": true,
+      "hasVerifiedBenchmarks": false
     }
   ]
 }
