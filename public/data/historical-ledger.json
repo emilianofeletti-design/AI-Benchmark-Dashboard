@@ -1,7 +1,7 @@
 {
   "schemaVersion": "1.1.0",
-  "lastUpdatedIso": "2026-12-31T13:50:35.623Z",
-  "revisionCount": 4,
+  "lastUpdatedIso": "2026-12-31T14:09:25.025Z",
+  "revisionCount": 5,
   "totalModels": 366,
   "benchmarkedModels": 141,
   "aaSyncedCount": 43,
@@ -30,7 +30,7 @@
       "aaIntelligenceIndex": 65.2,
       "hasVerifiedBenchmarks": true,
       "liveApiSynced": true,
-      "autoSyncedAt": "2026-12-31T13:50:35.623Z"
+      "autoSyncedAt": "2026-12-31T14:09:25.025Z"
     },
     {
       "id": "claude-fable-5-2",
@@ -56,7 +56,7 @@
       "aaIntelligenceIndex": 61.9,
       "hasVerifiedBenchmarks": true,
       "liveApiSynced": true,
-      "autoSyncedAt": "2026-12-31T13:50:35.623Z"
+      "autoSyncedAt": "2026-12-31T14:09:25.025Z"
     },
     {
       "id": "gpt-6-3-astra",
@@ -82,7 +82,7 @@
       "aaIntelligenceIndex": 61.5,
       "hasVerifiedBenchmarks": true,
       "liveApiSynced": true,
-      "autoSyncedAt": "2026-12-31T13:50:35.623Z"
+      "autoSyncedAt": "2026-12-31T14:09:25.025Z"
     },
     {
       "id": "gpt-6-2-astra",
@@ -132,7 +132,7 @@
       "aaIntelligenceIndex": 59.4,
       "hasVerifiedBenchmarks": true,
       "liveApiSynced": true,
-      "autoSyncedAt": "2026-12-31T13:50:35.623Z"
+      "autoSyncedAt": "2026-12-31T14:09:25.025Z"
     },
     {
       "id": "claude-sonnet-5-6",
@@ -158,7 +158,7 @@
       "aaIntelligenceIndex": 59.3,
       "hasVerifiedBenchmarks": true,
       "liveApiSynced": true,
-      "autoSyncedAt": "2026-12-31T13:50:35.623Z"
+      "autoSyncedAt": "2026-12-31T14:09:25.025Z"
     },
     {
       "id": "gemini-4-carbon",
@@ -184,7 +184,7 @@
       "aaIntelligenceIndex": 55.3,
       "hasVerifiedBenchmarks": true,
       "liveApiSynced": true,
-      "autoSyncedAt": "2026-12-31T13:50:35.623Z"
+      "autoSyncedAt": "2026-12-31T14:09:25.025Z"
     },
     {
       "id": "gemini-helium",
@@ -210,7 +210,7 @@
       "aaIntelligenceIndex": 55.3,
       "hasVerifiedBenchmarks": true,
       "liveApiSynced": true,
-      "autoSyncedAt": "2026-12-31T13:50:35.623Z"
+      "autoSyncedAt": "2026-12-31T14:09:25.025Z"
     },
     {
       "id": "claude-opus-5-5",
@@ -260,7 +260,7 @@
       "hasVerifiedBenchmarks": true,
       "liveApiSynced": true,
       "aaIntelligenceIndex": 53.8,
-      "autoSyncedAt": "2026-12-31T13:50:35.623Z"
+      "autoSyncedAt": "2026-12-31T14:09:25.025Z"
     },
     {
       "id": "gpt-6-astra",
@@ -358,7 +358,7 @@
       "hasVerifiedBenchmarks": true,
       "liveApiSynced": true,
       "aaIntelligenceIndex": 50.9,
-      "autoSyncedAt": "2026-12-31T13:50:35.623Z"
+      "autoSyncedAt": "2026-12-31T14:09:25.025Z"
     },
     {
       "id": "claude-opus-5",
@@ -408,7 +408,7 @@
       "hasVerifiedBenchmarks": true,
       "liveApiSynced": true,
       "aaIntelligenceIndex": 47.1,
-      "autoSyncedAt": "2026-12-31T13:50:35.623Z"
+      "autoSyncedAt": "2026-12-31T14:09:25.025Z"
     },
     {
       "id": "gemini-4-argon",
@@ -506,7 +506,7 @@
       "hasVerifiedBenchmarks": true,
       "liveApiSynced": true,
       "aaIntelligenceIndex": 43.4,
-      "autoSyncedAt": "2026-12-31T13:50:35.623Z"
+      "autoSyncedAt": "2026-12-31T14:09:25.025Z"
     },
     {
       "id": "kimi-k3-1-pro",
@@ -532,7 +532,7 @@
       "hasVerifiedBenchmarks": true,
       "liveApiSynced": true,
       "aaIntelligenceIndex": 43.2,
-      "autoSyncedAt": "2026-12-31T13:50:35.623Z"
+      "autoSyncedAt": "2026-12-31T14:09:25.025Z"
     },
     {
       "id": "muse-wonder",
@@ -558,7 +558,7 @@
       "hasVerifiedBenchmarks": true,
       "liveApiSynced": true,
       "aaIntelligenceIndex": 40.3,
-      "autoSyncedAt": "2026-12-31T13:50:35.623Z"
+      "autoSyncedAt": "2026-12-31T14:09:25.025Z"
     },
     {
       "id": "qwen-4-max",
@@ -585,7 +585,7 @@
       "hasVerifiedBenchmarks": true,
       "liveApiSynced": true,
       "aaIntelligenceIndex": 39.4,
-      "autoSyncedAt": "2026-12-31T13:50:35.623Z"
+      "autoSyncedAt": "2026-12-31T14:09:25.025Z"
     },
     {
       "id": "glm-5-4",
@@ -611,7 +611,7 @@
       "hasVerifiedBenchmarks": true,
       "liveApiSynced": true,
       "aaIntelligenceIndex": 37.2,
-      "autoSyncedAt": "2026-12-31T13:50:35.623Z"
+      "autoSyncedAt": "2026-12-31T14:09:25.025Z"
     },
     {
       "id": "claude-opus-4-8",
@@ -712,7 +712,7 @@
       "hfDownloads": 98411,
       "hfLikes": 3475,
       "aaIntelligenceIndex": 35.1,
-      "autoSyncedAt": "2026-12-31T13:50:35.623Z"
+      "autoSyncedAt": "2026-12-31T14:09:25.025Z"
     },
     {
       "id": "claude-haiku-5-5",
@@ -738,7 +738,7 @@
       "hasVerifiedBenchmarks": true,
       "liveApiSynced": true,
       "aaIntelligenceIndex": 34.2,
-      "autoSyncedAt": "2026-12-31T13:50:35.623Z"
+      "autoSyncedAt": "2026-12-31T14:09:25.025Z"
     },
     {
       "id": "claude-sonnet-5",
@@ -788,7 +788,7 @@
       "hasVerifiedBenchmarks": true,
       "liveApiSynced": true,
       "aaIntelligenceIndex": 34.4,
-      "autoSyncedAt": "2026-12-31T13:50:35.623Z"
+      "autoSyncedAt": "2026-12-31T14:09:25.025Z"
     },
     {
       "id": "deepseek-v4-1-flash",
@@ -800,9 +800,9 @@
       "releaseDate": "2026-09",
       "parameters": "MoE Fast Open",
       "contextWindow": 1048576,
-      "costInputPer1M": 0.13,
-      "costOutputPer1M": 0.59,
-      "costPer1M": 0.24,
+      "costInputPer1M": 0.05,
+      "costOutputPer1M": 0.24,
+      "costPer1M": 0.1,
       "throughput": 210,
       "ttftMs": 180,
       "mmluPro": 87.8,
@@ -887,7 +887,7 @@
       "hasVerifiedBenchmarks": true,
       "liveApiSynced": true,
       "aaIntelligenceIndex": 24.4,
-      "autoSyncedAt": "2026-12-31T13:50:35.623Z"
+      "autoSyncedAt": "2026-12-31T14:09:25.025Z"
     },
     {
       "id": "claude-opus-4-5",
@@ -2600,7 +2600,7 @@
       "liveApiSynced": true,
       "hasVerifiedBenchmarks": true,
       "aaIntelligenceIndex": 43.7,
-      "autoSyncedAt": "2026-12-31T13:50:35.623Z"
+      "autoSyncedAt": "2026-12-31T14:09:25.025Z"
     },
     {
       "id": "or-tencent-hy4-1-flash",
@@ -2674,7 +2674,7 @@
       "liveApiSynced": true,
       "hasVerifiedBenchmarks": true,
       "aaIntelligenceIndex": 37.5,
-      "autoSyncedAt": "2026-12-31T13:50:35.623Z"
+      "autoSyncedAt": "2026-12-31T14:09:25.025Z"
     },
     {
       "id": "or-prime-intellect-intellect-4",
@@ -2724,7 +2724,7 @@
       "liveApiSynced": true,
       "hasVerifiedBenchmarks": true,
       "aaIntelligenceIndex": 31,
-      "autoSyncedAt": "2026-12-31T13:50:35.623Z"
+      "autoSyncedAt": "2026-12-31T14:09:25.025Z"
     },
     {
       "id": "or-mistralai-mistral-5-flash",
@@ -2750,7 +2750,7 @@
       "liveApiSynced": true,
       "hasVerifiedBenchmarks": true,
       "aaIntelligenceIndex": 36.7,
-      "autoSyncedAt": "2026-12-31T13:50:35.623Z"
+      "autoSyncedAt": "2026-12-31T14:09:25.025Z"
     },
     {
       "id": "or-mistralai-mistral-5-nano",
@@ -2776,7 +2776,7 @@
       "liveApiSynced": true,
       "hasVerifiedBenchmarks": true,
       "aaIntelligenceIndex": 33.5,
-      "autoSyncedAt": "2026-12-31T13:50:35.623Z"
+      "autoSyncedAt": "2026-12-31T14:09:25.025Z"
     },
     {
       "id": "or-nex-agi-nex-ic",
@@ -2898,7 +2898,7 @@
       "liveApiSynced": true,
       "hasVerifiedBenchmarks": true,
       "aaIntelligenceIndex": 39.6,
-      "autoSyncedAt": "2026-12-31T13:50:35.623Z"
+      "autoSyncedAt": "2026-12-31T14:09:25.025Z"
     },
     {
       "id": "or-google-gemini-nano-banana-3",
@@ -2948,7 +2948,7 @@
       "liveApiSynced": true,
       "hasVerifiedBenchmarks": true,
       "aaIntelligenceIndex": 37.4,
-      "autoSyncedAt": "2026-12-31T13:50:35.623Z"
+      "autoSyncedAt": "2026-12-31T14:09:25.025Z"
     },
     {
       "id": "or-qwen-qwen4-35b-a3b",
@@ -2974,7 +2974,7 @@
       "liveApiSynced": true,
       "hasVerifiedBenchmarks": true,
       "aaIntelligenceIndex": 24,
-      "autoSyncedAt": "2026-12-31T13:50:35.623Z"
+      "autoSyncedAt": "2026-12-31T14:09:25.025Z"
     },
     {
       "id": "or-stepfun-step-5",
@@ -3000,7 +3000,7 @@
       "liveApiSynced": true,
       "hasVerifiedBenchmarks": true,
       "aaIntelligenceIndex": 36.6,
-      "autoSyncedAt": "2026-12-31T13:50:35.623Z"
+      "autoSyncedAt": "2026-12-31T14:09:25.025Z"
     },
     {
       "id": "or-inclusionai-lingsante-3-1-air-vl",
@@ -3074,7 +3074,7 @@
       "liveApiSynced": true,
       "hasVerifiedBenchmarks": true,
       "aaIntelligenceIndex": 22.8,
-      "autoSyncedAt": "2026-12-31T13:50:35.623Z"
+      "autoSyncedAt": "2026-12-31T14:09:25.025Z"
     },
     {
       "id": "or-upstage-solar-pro-4-contributor",
@@ -3148,7 +3148,7 @@
       "liveApiSynced": true,
       "hasVerifiedBenchmarks": true,
       "aaIntelligenceIndex": 19,
-      "autoSyncedAt": "2026-12-31T13:50:35.623Z"
+      "autoSyncedAt": "2026-12-31T14:09:25.025Z"
     },
     {
       "id": "or-radixark-daisyrose-27b",
@@ -3270,7 +3270,7 @@
       "liveApiSynced": true,
       "hasVerifiedBenchmarks": true,
       "aaIntelligenceIndex": 22.3,
-      "autoSyncedAt": "2026-12-31T13:50:35.623Z"
+      "autoSyncedAt": "2026-12-31T14:09:25.025Z"
     },
     {
       "id": "or-inclusionai-ling-3-2-flash",
@@ -3321,7 +3321,7 @@
       "liveApiSynced": true,
       "hasVerifiedBenchmarks": true,
       "aaIntelligenceIndex": 28.9,
-      "autoSyncedAt": "2026-12-31T13:50:35.623Z"
+      "autoSyncedAt": "2026-12-31T14:09:25.025Z"
     },
     {
       "id": "or-baidu-ernie-light-dt-1-0-intl",
@@ -3371,7 +3371,7 @@
       "liveApiSynced": true,
       "hasVerifiedBenchmarks": true,
       "aaIntelligenceIndex": 27.9,
-      "autoSyncedAt": "2026-12-31T13:50:35.623Z"
+      "autoSyncedAt": "2026-12-31T14:09:25.025Z"
     },
     {
       "id": "or-meta-muse-ember",
@@ -3565,7 +3565,7 @@
       "liveApiSynced": true,
       "hasVerifiedBenchmarks": true,
       "aaIntelligenceIndex": 32.2,
-      "autoSyncedAt": "2026-12-31T13:50:35.623Z"
+      "autoSyncedAt": "2026-12-31T14:09:25.025Z"
     },
     {
       "id": "or-motif-technologies-motif-3",
@@ -3879,7 +3879,7 @@
       "liveApiSynced": true,
       "hasVerifiedBenchmarks": true,
       "aaIntelligenceIndex": 12.5,
-      "autoSyncedAt": "2026-12-31T13:50:35.623Z"
+      "autoSyncedAt": "2026-12-31T14:09:25.025Z"
     },
     {
       "id": "or-liquid-lfm-2-5-24b-a2b",
@@ -4217,7 +4217,7 @@
       "liveApiSynced": true,
       "hasVerifiedBenchmarks": true,
       "aaIntelligenceIndex": 5.9,
-      "autoSyncedAt": "2026-12-31T13:50:35.623Z"
+      "autoSyncedAt": "2026-12-31T14:09:25.025Z"
     },
     {
       "id": "or-openai-gpt-6-luna-pro",
@@ -4267,7 +4267,7 @@
       "liveApiSynced": true,
       "hasVerifiedBenchmarks": true,
       "aaIntelligenceIndex": 24.4,
-      "autoSyncedAt": "2026-12-31T13:50:35.623Z"
+      "autoSyncedAt": "2026-12-31T14:09:25.025Z"
     },
     {
       "id": "or-openai-gpt-6-sol-pro",
@@ -4413,7 +4413,7 @@
       "liveApiSynced": true,
       "hasVerifiedBenchmarks": true,
       "aaIntelligenceIndex": 27.5,
-      "autoSyncedAt": "2026-12-31T13:50:35.623Z"
+      "autoSyncedAt": "2026-12-31T14:09:25.025Z"
     },
     {
       "id": "or-qwen-qwen3-8-omni-flash",
@@ -4751,7 +4751,7 @@
       "liveApiSynced": true,
       "hasVerifiedBenchmarks": true,
       "aaIntelligenceIndex": 25.9,
-      "autoSyncedAt": "2026-12-31T13:50:35.623Z"
+      "autoSyncedAt": "2026-12-31T14:09:25.025Z"
     },
     {
       "id": "or-deepseek-deepseek-v4-flash-vision-exp",
@@ -8806,7 +8806,7 @@
       "humanEval": 94.4,
       "arenaElo": 1496,
       "aaIntelligenceIndex": 41.1,
-      "autoSyncedAt": "2026-12-31T13:50:35.623Z",
+      "autoSyncedAt": "2026-12-31T14:09:25.025Z",
       "liveApiSynced": true,
       "hasVerifiedBenchmarks": true
     },
@@ -8831,7 +8831,7 @@
       "humanEval": 92.7,
       "arenaElo": 1477,
       "aaIntelligenceIndex": 32.6,
-      "autoSyncedAt": "2026-12-31T13:50:35.623Z",
+      "autoSyncedAt": "2026-12-31T14:09:25.025Z",
       "liveApiSynced": true,
       "hasVerifiedBenchmarks": true
     },
@@ -8856,7 +8856,7 @@
       "humanEval": 88.6,
       "arenaElo": 1439,
       "aaIntelligenceIndex": 15.4,
-      "autoSyncedAt": "2026-12-31T13:50:35.623Z",
+      "autoSyncedAt": "2026-12-31T14:09:25.025Z",
       "liveApiSynced": true,
       "hasVerifiedBenchmarks": true
     },
@@ -8881,7 +8881,7 @@
       "humanEval": 86.5,
       "arenaElo": 1414,
       "aaIntelligenceIndex": 3.3,
-      "autoSyncedAt": "2026-12-31T13:50:35.623Z",
+      "autoSyncedAt": "2026-12-31T14:09:25.025Z",
       "liveApiSynced": true,
       "hasVerifiedBenchmarks": true
     },
